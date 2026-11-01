@@ -878,7 +878,18 @@ struct Dialog final : ButtonBarEvents
             return 1;
         case WM_SIZE:
             Layout();
+            InvalidateRect(hwnd, nullptr, FALSE); // the panels follow the right / bottom edges
             return 0;
+        case WM_GETMINMAXINFO:
+        {
+            // Files' WindowEx(460, 400): the minimum size; IsMaximizable = false (no maximize box)
+            RECT min{ 0, 0, S(460), S(400) };
+            AdjustWindowRectExForDpi(&min, static_cast<DWORD>(GetWindowLongPtrW(hwnd, GWL_STYLE)), FALSE,
+                static_cast<DWORD>(GetWindowLongPtrW(hwnd, GWL_EXSTYLE)), theme->dpi);
+            auto* mm = reinterpret_cast<MINMAXINFO*>(lp);
+            mm->ptMinTrackSize = { min.right - min.left, min.bottom - min.top };
+            return 0;
+        }
         case WM_MOUSEMOVE:
         {
             TRACKMOUSEEVENT tme{ sizeof(tme), TME_LEAVE, hwnd };
@@ -1045,7 +1056,7 @@ bool ShowToolbarDialog(HWND owner, const Theme* theme, ToolbarModel::Lists& list
     MONITORINFO mi{ sizeof(mi) };
     GetMonitorInfoW(MonitorFromPoint(cursor, MONITOR_DEFAULTTONEAREST), &mi);
     RECT frame{ 0, 0, w, h };
-    const DWORD style = WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN;
+    const DWORD style = WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_CLIPCHILDREN; // resizable, as Files' window
     AdjustWindowRectExForDpi(&frame, style, FALSE, 0, theme->dpi);
     const int fw = frame.right - frame.left, fh = frame.bottom - frame.top;
     const int x = std::clamp(static_cast<int>(cursor.x - fw / 2), static_cast<int>(mi.rcWork.left), static_cast<int>(std::max(mi.rcWork.left, mi.rcWork.right - fw)));

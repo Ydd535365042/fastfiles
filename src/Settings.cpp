@@ -170,6 +170,8 @@ AppSettings LoadSettings()
             s.background = value == L"1";
         else if (key == L"tabs.reversewheel")
             s.reverseTabWheel = value == L"1";
+        else if (key == L"scroll.smooth")
+            s.smoothScroll = value != L"0";
         else if (key == L"tabs.actions")
             s.tabActions = value != L"0";
         else if (key == L"folder.hidden")
@@ -289,6 +291,7 @@ bool SaveSettings(const AppSettings& s)
     text += std::wstring(L"instance.single=") + (s.singleInstance ? L"1" : L"0") + L"\n";
     text += std::wstring(L"background=") + (s.background ? L"1" : L"0") + L"\n";
     text += std::wstring(L"tabs.reversewheel=") + (s.reverseTabWheel ? L"1" : L"0") + L"\n";
+    text += std::wstring(L"scroll.smooth=") + (s.smoothScroll ? L"1" : L"0") + L"\n";
     text += std::wstring(L"tabs.actions=") + (s.tabActions ? L"1" : L"0") + L"\n";
     text += std::wstring(L"folder.hidden=") + (s.showHidden ? L"1" : L"0") + L"\n";
     text += std::wstring(L"folder.protected=") + (s.showProtected ? L"1" : L"0") + L"\n";

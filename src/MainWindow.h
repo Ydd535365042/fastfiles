@@ -305,6 +305,7 @@ private:
     void SaveAndBroadcast();
     void OpenSettings(int page = 0);
     void SetDefaultLayout(int layout); // also what the layout menu calls when "same layout everywhere" is on
+    void HideHomeWidget(int section);  // HomeView::Section: turns that home widget off (settings home.hidden)
     void SetLayoutFromUser(ViewLayout layout);
     // MainWindowRecycle.cpp
     void RestoreFromRecycleBin(bool all); // Files' RestoreAllRecycleBin / RestoreRecycleBin (confirm, then move back)

@@ -83,6 +83,7 @@ private:
         RECT clear{};     // shortcut: remove
         RECT info{};      // (i) after the label (rows with a detail)
         std::vector<RECT> tiles; // Colors: the preview cards
+        bool wrapped = false;    // the card is under SettingsCard's wrap threshold: its content under the header
     };
     enum class Part { None, Row, Control, Reset, Clear, Info, Tile };
 
@@ -107,6 +108,8 @@ private:
     void Paint(HDC hdc, const RECT& rc);
     void PaintRow(HDC hdc, const Cell& cell, int offsetY);
     RECT NavRect(int page) const;
+    bool Compact() const;  // Files' CompactSidebarState: the page is under 600px, the pane shows icons only
+    int NavWidth() const;
     RECT ContentClient() const;
     int NavAt(POINT pt) const;
     int CellAt(POINT pt, Part* part, int* tile = nullptr) const;
@@ -139,6 +142,7 @@ private:
     HFONT m_titleFont = nullptr;
     HFONT m_headerFont = nullptr;
     HFONT m_cardIcons = nullptr;   // SettingsCard HeaderIcon: 20px
+    bool m_iconColumn = false;     // the current page has a card with a HeaderIcon: every card's text starts after it
     Dropdown m_drop;
     bool m_colorsCollapsed = false; // Files' background color expander is open by default
     int m_hotTile = -1;
@@ -150,6 +154,9 @@ private:
     int m_scroll = 0;
     SmoothScroll m_smooth; // the page body's wheel animation (the dropdown popup's own scroll stays immediate)
     int m_navHot = -1;
+    HWND m_tooltip = nullptr; // SidebarItem ToolTip: the navigation item's name
+    std::wstring m_tipText;
+    void SetNavHot(int nav);
     bool m_navFocus = false; // the keyboard is on the navigation pane (m_navKey), not on a card
     int m_navKey = 0;        // the navigation item with the keyboard (the arrows move it, Enter opens its page)
     void MoveNav(int to);

@@ -368,7 +368,12 @@ void Sidebar::Paint(HDC hdc, const RECT& rc)
             DrawEjectIcon(hdc, er, t.ink);
         }
         if (focused && m_keyboardFocus && index == m_focus)
-            FrameRound(hdc, box, radius, t.ink);
+        {
+            // WinUI's system focus visual on SidebarItem's ElementGrid (UseSystemFocusVisuals, a Grid: FocusVisualMargin 0)
+            RECT client;
+            GetClientRect(m_hwnd, &client);
+            DrawFocusVisual(hdc, t, box, radius, t.layer, &client, 0);
+        }
     }
     if (m_insertAt >= 0)
     {

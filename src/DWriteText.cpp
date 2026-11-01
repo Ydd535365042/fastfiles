@@ -204,7 +204,12 @@ struct BitmapRenderer : IDWriteTextRenderer
     }
     HRESULT STDMETHODCALLTYPE DrawUnderline(void*, FLOAT, FLOAT, DWRITE_UNDERLINE const*, IUnknown*) override { return S_OK; }
     HRESULT STDMETHODCALLTYPE DrawStrikethrough(void*, FLOAT, FLOAT, DWRITE_STRIKETHROUGH const*, IUnknown*) override { return S_OK; }
-    HRESULT STDMETHODCALLTYPE DrawInlineObject(void*, FLOAT, FLOAT, IDWriteInlineObject*, BOOL, BOOL, IUnknown*) override { return S_OK; }
+    // The only inline object is the trimming sign (DT_END_ELLIPSIS): it draws its "…" back through DrawGlyphRun
+    HRESULT STDMETHODCALLTYPE DrawInlineObject(void* context, FLOAT originX, FLOAT originY, IDWriteInlineObject* object,
+        BOOL sideways, BOOL rightToLeft, IUnknown* effect) override
+    {
+        return object ? object->Draw(context, this, originX, originY, sideways, rightToLeft, effect) : S_OK;
+    }
 };
 
 // --- The GDI bitmap render target: one per thread, grown (never shrunk) to the largest rect drawn so far. A fresh
@@ -261,7 +266,10 @@ ComPtr<IDWriteTextLayout> MakeLayout(CachedFormat& cf, const std::wstring& text,
     if (wrap)
         fmt->SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP);
     ComPtr<IDWriteTextLayout> layout;
-    const HRESULT hr = g.factory->CreateTextLayout(text.c_str(), static_cast<UINT32>(text.size()), fmt, maxWidth, maxHeight, &layout);
+    // GDI-classic measuring to match the GDI_CLASSIC rendering params: natural (unhinted) advances under hinted glyphs
+    // left uneven gaps between letters ("Ad ministrator")
+    const HRESULT hr = g.factory->CreateGdiCompatibleTextLayout(text.c_str(), static_cast<UINT32>(text.size()), fmt, maxWidth, maxHeight,
+        1.0f, nullptr, FALSE, &layout);
     if (wrap)
         fmt->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP); // put the cached format back for the next (single-line) caller
     if (FAILED(hr))

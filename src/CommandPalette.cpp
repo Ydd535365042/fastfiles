@@ -84,10 +84,11 @@ void CommandPalette::Filter(const std::wstring& text)
     for (size_t i = 0; i < m_all.size(); ++i)
     {
         const Entry& e = m_all[i];
-        if (query.empty() || Lower(e.name).find(query) != std::wstring::npos || Lower(e.category).find(query) != std::wstring::npos ||
-            Lower(e.keys).find(query) != std::wstring::npos)
+        // Files' PopulateOmnibarSuggestionsForCommandPaletteMode: the command's description contains the text
+        if (query.empty() || Lower(e.name).find(query) != std::wstring::npos)
             m_shown.push_back(static_cast<int>(i));
     }
+    m_query = text;
     m_selected = 0;
     m_scroll = 0;
     m_smooth.Reset(0);
@@ -150,7 +151,8 @@ void CommandPalette::Paint(HDC hdc, const RECT& rc)
     FillSolid(hdc, { 1, 1, rc.right - 1, rc.bottom - 1 }, t.layer);
     if (m_shown.empty())
     {
-        DrawLabel(hdc, t.ui, Tr(L"没有匹配的命令"), { t.S(16), t.S(kPad), rc.right - t.S(16), t.S(kPad) + t.S(kRow) }, t.muted);
+        // UpdateCommandPaletteSuggestions: one item, NoCommandsFound with the text (TextFillColorPrimary, no icon)
+        DrawLabel(hdc, t.ui, Lang::Format(L"没有包含 {0} 的命令", { m_query }), { t.S(16), t.S(kPad), rc.right - t.S(16), t.S(kPad) + t.S(kRow) }, t.ink);
         return;
     }
     const int last = std::min(static_cast<int>(m_shown.size()), m_scroll + kMaxRows);
@@ -163,7 +165,7 @@ void CommandPalette::Paint(HDC hdc, const RECT& rc)
             FillRound(hdc, r, t.S(5), i == m_selected ? t.selected : t.hover);
         if (i == m_selected)
             FillRound(hdc, { r.left, r.top + t.S(10), r.left + t.S(3), r.bottom - t.S(10) }, t.S(2), t.accent);
-        // Shortcut chips on the right, then category, name on the left
+        // Shortcut chips on the right (KeyboardShortcut), the name on the left (Files shows no category)
         int right = r.right - t.S(10);
         std::wstring keys = e.keys;
         std::vector<std::wstring> chips;
@@ -181,10 +183,7 @@ void CommandPalette::Paint(HDC hdc, const RECT& rc)
             DrawLabel(hdc, t.caption, *it, chip, t.muted, DT_CENTER);
             right = chip.left - t.S(6);
         }
-        const int nameW = TextWidth(hdc, t.ui, e.name);
-        const RECT name{ r.left + t.S(14), r.top, std::min<LONG>(right, r.left + t.S(14) + nameW), r.bottom };
-        DrawLabel(hdc, t.ui, e.name, name, t.ink);
-        DrawLabel(hdc, t.caption, e.category, { name.right + t.S(10), r.top, right - t.S(4), r.bottom }, t.muted);
+        DrawLabel(hdc, t.ui, e.name, { r.left + t.S(14), r.top, right - t.S(12), r.bottom }, t.ink);
     }
     m_bar.Paint(hdc, rc);
 }

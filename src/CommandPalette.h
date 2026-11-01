@@ -50,4 +50,5 @@ private:
     ScrollOverlay m_bar;      // the suggestion list's ScrollViewer bar (in rows; the file list's WinUI ScrollBar)
     void UpdateBar();
     RECT m_below{};
+    std::wstring m_query;     // the filter text (shown in the no-match line)
 };

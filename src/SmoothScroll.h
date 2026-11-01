@@ -23,6 +23,8 @@ public:
     // -delta * step / WHEEL_DELTA, clamped to [0, maxValue], and (re)starts the animation toward it (or jumps
     // immediately: a high-resolution delta, or animations off). Returns this frame's value.
     int OnWheel(HWND hwnd, int delta, int step, int maxValue);
+    // Files' EnableSmoothScrolling (启用平滑翻页, default on: App.ScrollInertiaEnabled on every ScrollViewer); off jumps
+    static void SetEnabled(bool on);
     void Reset(int value);          // a relayout under the cursor: snap with no animation, stop ticking
     void ClampTarget(int maxValue); // content got shorter: pull current/target back in range, keep animating if it was
     int Value() const { return static_cast<int>(m_current + 0.5); }

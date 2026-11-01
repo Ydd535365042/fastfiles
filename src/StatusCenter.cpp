@@ -800,9 +800,11 @@ void StatusCenter::PaintFlyout(HDC hdc, const RECT& rc)
     DrawLabel(hdc, m_title, Tr(L"状态中心"), { t.S(kSide + 4), 0, client.right - t.S(kSide), t.S(kHead) }, t.ink);
     const RECT clear = ClearRect();
     const bool hot = m_hotHit == HitClear;
-    FillRound(hdc, clear, t.S(4), hot ? Mix(back, t.ink, 6) : Mix(back, t.fillWhite, t.dark ? 6 : 70));
+    const COLORREF clearFill = hot ? Mix(back, t.ink, 6) : Mix(back, t.fillWhite, t.dark ? 6 : 70);
+    FillRound(hdc, clear, t.S(4), clearFill);
     FrameRound(hdc, clear, t.S(4), Mix(back, t.ink, 12));
-    DrawLabel(hdc, t.caption, Tr(L"清除已完成的条目"), clear, t.ink, DT_CENTER);
+    // IsEnabled = HasAnyItem: disabled (TextFillColorDisabled) while there are no cards
+    DrawLabel(hdc, t.caption, Tr(L"清除已完成的条目"), clear, m_views.empty() ? Mix(t.ink, clearFill, 45) : t.ink, DT_CENTER);
     if (m_flyRing && m_focusHit == HitClear && GetFocus() == m_flyout)
         DrawFocusVisual(hdc, t, clear, t.S(4), back, &client);
     const RECT list = ListRect();
@@ -948,7 +950,7 @@ StatusCenter::Hit StatusCenter::HitTest(POINT pt, unsigned& id) const
     id = 0;
     const RECT clear = ClearRect();
     if (PtInRect(&clear, pt))
-        return HitClear;
+        return m_views.empty() ? HitNone : HitClear; // disabled without cards (Files: IsEnabled = HasAnyItem)
     const RECT list = ListRect();
     if (!PtInRect(&list, pt))
         return HitNone;
@@ -1014,7 +1016,9 @@ void StatusCenter::Activate(Hit hit, unsigned id, POINT anchor)
 std::vector<StatusCenter::FlyStop> StatusCenter::FlyStops() const
 {
     // 清除已完成的条目, then each card's buttons in reading order (more / expand / dismiss as laid out left to right)
-    std::vector<FlyStop> stops{ { HitClear, 0 } };
+    std::vector<FlyStop> stops;
+    if (!m_views.empty())
+        stops.push_back({ HitClear, 0 }); // a disabled button is no Tab stop
     const RECT list = ListRect();
     for (const auto& v : m_views)
     {
@@ -1057,6 +1061,12 @@ void StatusCenter::FocusFlyStop(bool back)
 {
     const std::vector<FlyStop> stops = FlyStops();
     const int n = static_cast<int>(stops.size());
+    if (n == 0)
+    {
+        m_focusHit = HitNone, m_focusId = 0; // no cards: nothing to focus (清除已完成的条目 is disabled)
+        InvalidateRect(m_flyout, nullptr, FALSE);
+        return;
+    }
     int at = -1;
     for (int i = 0; i < n; ++i)
         if (stops[i].hit == m_focusHit && stops[i].id == m_focusId)
@@ -1192,8 +1202,8 @@ LRESULT StatusCenter::FlyoutMessage(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
                 m_focusHit = HitNone, m_focusId = 0; // the card goes: the next Tab starts over
             Activate(hit, id, { r.left, r.bottom });
             m_flyRing = true;
-            if (hit == HitClear)
-                m_focusHit = HitClear; // still there
+            if (hit == HitClear && !m_views.empty())
+                m_focusHit = HitClear; // still there (and still enabled: running operations stay)
             InvalidateRect(hwnd, nullptr, FALSE);
             return 0;
         }

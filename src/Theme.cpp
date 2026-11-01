@@ -138,6 +138,7 @@ void Theme::SetPalette(bool darkPalette)
         line = RGB(0x3D, 0x3D, 0x3D);        // DividerStrokeColorDefault #15FFFFFF
         columnGrip = RGB(0x1C, 0x1C, 0x1C);     // CardStrokeColorDefaultSolid (BladeResizer's ResizerPointerOver)
         columnGripDrag = RGB(0x1C, 0x1C, 0x1C); // SolidBackgroundFillColorSecondary (ResizerPressed): same value in dark
+        renameField = RGB(0x1C, 0x1C, 0x1C);    // SolidBackgroundFillColorSecondary
         selected = RGB(0x24, 0x3A, 0x55);
         hover = RGB(0x42, 0x42, 0x42);       // SubtleFillColorSecondary #0FFFFFFF over the file area
         pressed = RGB(0x3E, 0x3E, 0x3E);     // SubtleFillColorTertiary #0AFFFFFF
@@ -158,6 +159,7 @@ void Theme::SetPalette(bool darkPalette)
         line = RGB(0xEB, 0xEB, 0xEB);
         columnGrip = RGB(0xEB, 0xEB, 0xEB);     // CardStrokeColorDefaultSolid (BladeResizer's ResizerPointerOver)
         columnGripDrag = RGB(0xEE, 0xEE, 0xEE); // SolidBackgroundFillColorSecondary (ResizerPressed)
+        renameField = RGB(0xEE, 0xEE, 0xEE);    // SolidBackgroundFillColorSecondary
         selected = RGB(0xD7, 0xE6, 0xF4);
         hover = RGB(0xF2, 0xF2, 0xF2);       // SubtleFillColorSecondary #09000000
         pressed = RGB(0xF5, 0xF5, 0xF5);
@@ -305,6 +307,9 @@ void Theme::SetPalette(bool darkPalette)
     criticalText = dark ? RGB(0xF0, 0x8B, 0x81) : RGB(0xA8, 0x32, 0x2B); // InfoBar error text (Files' settings)
     success = dark ? RGB(0x6C, 0xCB, 0x5F) : RGB(0x0F, 0x7B, 0x0F);     // SystemFillColorSuccess
     successBackground = dark ? RGB(0x39, 0x3D, 0x1B) : RGB(0xDF, 0xF6, 0xDD);
+    systemAccent = RGB(0x00, 0x78, 0xD4);                              // SystemAccentColor (the default blue)
+    attention = dark ? accent : systemAccent;                          // SystemFillColorAttention: AccentLight2 / SystemAccentColor
+    attentionBackground = dark ? Mix(content, white, 3) : Mix(content, RGB(0xF6, 0xF6, 0xF6), 50); // #08FFFFFF / #80F6F6F6
     flyout = dark ? RGB(0x2C, 0x2C, 0x2C) : RGB(0xF9, 0xF9, 0xF9);       // AcrylicInAppFillColorDefault without the blur
     flyoutCard = dark ? RGB(0x34, 0x34, 0x34) : white;                  // CardBackgroundFillColorDefault over it
     flyoutStroke = dark ? RGB(0x1C, 0x1C, 0x1C) : RGB(0xE0, 0xE0, 0xE0); // SurfaceStrokeColorFlyout
@@ -548,11 +553,11 @@ void FrameRound(HDC hdc, const RECT& rc, int radius, COLORREF color)
     g.DrawPath(&pen, &path);
 }
 
-void DrawFocusVisual(HDC hdc, const Theme& t, const RECT& rc, int radius, COLORREF under, const RECT* bounds)
+void DrawFocusVisual(HDC hdc, const Theme& t, const RECT& rc, int radius, COLORREF under, const RECT* bounds, int margin)
 {
-    // WinUI's system focus visual: FocusVisualMargin -3 (the ring sits 3px outside the control), the 2px outer stroke in
-    // FocusStrokeColorOuter and the 1px inner stroke in what is under it. Kept inside `bounds` (the window) when given.
-    const int out = t.S(3), outer = t.S(2), inner = std::max(1, t.S(1));
+    // WinUI's system focus visual: FocusVisualMargin -3 on buttons (the ring sits 3px outside the control), the 2px outer
+    // stroke in FocusStrokeColorOuter and the 1px inner stroke in what is under it. Kept inside `bounds` (the window) when given.
+    const int out = t.S(margin), outer = t.S(2), inner = std::max(1, t.S(1));
     RECT f{ rc.left - out, rc.top - out, rc.right + out, rc.bottom + out };
     if (bounds)
         IntersectRect(&f, &f, bounds);

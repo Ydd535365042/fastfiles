@@ -12,8 +12,8 @@ const std::vector<MainWindow::CommandDef>& MainWindow::Commands()
         { IdForward, L"forward", Tr(L"前进"), Tr(L"导航"), L"Alt+Right", 0 },
         { IdUp, L"up", Tr(L"上一级"), Tr(L"导航"), L"Alt+Up", 0 },
         { IdRefresh, L"refresh", Tr(L"刷新"), Tr(L"导航"), L"F5,Ctrl+R", 0 },
-        { ActGoHome, L"home", Tr(L"打开主页"), Tr(L"导航"), L"Alt+Home", 0 },
-        { ActFocusAddress, L"address", Tr(L"编辑路径"), Tr(L"导航"), L"Ctrl+L,Alt+D,F4", 0 },
+        { ActGoHome, L"home", Tr(L"打开主页"), Tr(L"导航"), L"", 0 },                       // NavigateHomeAction: no HotKey
+        { ActFocusAddress, L"address", Tr(L"编辑路径"), Tr(L"导航"), L"Ctrl+L,Alt+D", 0 }, // EditPathAction: Ctrl+L, Alt+D
         { ActFocusSearch, L"search", Tr(L"搜索"), Tr(L"导航"), L"Ctrl+F,F3", 0 },
 
         { IdNewTab, L"newtab", Tr(L"新建标签页"), Tr(L"标签页和窗口"), L"Ctrl+T", 0 },

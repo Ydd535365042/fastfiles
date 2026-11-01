@@ -162,19 +162,20 @@ void Breadcrumb::Paint(HDC hdc)
         if (level > 0)
             FillRound(hdc, r, t.S(4), FadeFill(t.field, Mix(t.field, t.ink, t.buttonHoverPct), Mix(t.field, t.ink, t.buttonPressedPct), level));
     };
+    // Text, chevrons and the ellipsis all in BreadcrumbBarForegroundBrush (TextFillColorPrimary), the last item too
     if (m_first > 0)
     {
         fill(Part::Overflow, -1, m_overflow, false);
-        DrawGlyph(hdc, t.iconsSmall, kEllipsis, m_overflow, down(Part::Overflow, -1) ? pressedInk : t.muted);
+        DrawGlyph(hdc, t.iconsSmall, kEllipsis, m_overflow, down(Part::Overflow, -1) ? pressedInk : t.ink);
     }
     const int last = static_cast<int>(m_segments.size()) - 1;
     for (int i = m_first; i <= last; ++i)
     {
         const auto& seg = m_segments[i];
         fill(Part::Text, i, seg.text, i == m_dropIndex && m_itemTarget);
-        DrawLabel(hdc, t.ui, seg.name, seg.text, down(Part::Text, i) ? pressedInk : i == last ? t.ink : Mix(t.ink, t.muted, 45), DT_CENTER);
+        DrawLabel(hdc, t.ui, seg.name, seg.text, down(Part::Text, i) ? pressedInk : t.ink, DT_CENTER);
         fill(Part::Chevron, i, seg.chevron, false);
-        const COLORREF chevronInk = down(Part::Chevron, i) ? pressedInk : t.muted;
+        const COLORREF chevronInk = down(Part::Chevron, i) ? pressedInk : t.ink;
         if (const float turn = ChevronTurn(i); turn == 90.0f)
             DrawGlyph(hdc, t.iconsSmall, Glyph::ChevronDown, seg.chevron, chevronInk); // its flyout is open
         else

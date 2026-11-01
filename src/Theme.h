@@ -20,6 +20,7 @@ struct Theme
     COLORREF toolbar = 0;     // command bar card
     COLORREF field = 0;       // omnibar, search and filter boxes
     COLORREF fieldStroke = 0;
+    COLORREF renameField = 0; // the list's rename box (TextControlBackgroundFocused = SolidBackgroundFillColorSecondary)
     COLORREF cardEdge = 0;    // stroke of the toolbar and file area cards
     COLORREF line = 0;
     COLORREF columnGrip = 0, columnGripDrag = 0; // the column view's resize grip under the mouse / while dragging
@@ -38,6 +39,8 @@ struct Theme
     COLORREF textOnAccent = 0;                // TextOnAccentFillColorPrimary
     COLORREF critical = 0, criticalBackground = 0, criticalText = 0; // SystemFillColorCritical (+Background), error text
     COLORREF success = 0, successBackground = 0;                     // SystemFillColorSuccess (+Background)
+    COLORREF attention = 0, attentionBackground = 0;                 // SystemFillColorAttention (+Background): informational InfoBar
+    COLORREF systemAccent = 0;                                       // SystemAccentColor itself (not the theme's AccentFill shade)
     COLORREF flyout = 0, flyoutCard = 0, flyoutStroke = 0; // AcrylicInAppFillColorDefault fallback, a card on it, its stroke
     COLORREF altFill = 0;                     // ControlAltFillColor base (#F9F9F9 in light) the settings buttons use
     COLORREF dialogFooter = 0;                // ContentDialog's button row
@@ -145,7 +148,8 @@ COLORREF FadeFill(COLORREF base, COLORREF hover, COLORREF pressed, int level);
 void FillRound(HDC hdc, const RECT& rc, int radius, COLORREF color);
 void FrameRound(HDC hdc, const RECT& rc, int radius, COLORREF color);
 // WinUI's keyboard focus visual around a control's rect (2px focus stroke 3px outside, 1px inner stroke in `under`)
-void DrawFocusVisual(HDC hdc, const Theme& t, const RECT& rc, int radius, COLORREF under, const RECT* bounds = nullptr);
+// margin: how far outside rc the ring sits (FocusVisualMargin negated: Button -3 -> 3, a Grid / ListViewItem 0)
+void DrawFocusVisual(HDC hdc, const Theme& t, const RECT& rc, int radius, COLORREF under, const RECT* bounds = nullptr, int margin = 3);
 void FillTopRound(HDC hdc, const RECT& rc, int radius, COLORREF color);
 void FillSolid(HDC hdc, const RECT& rc, COLORREF color);
 // A GDI pattern (plain fills only; `paint` draws at (0,0)-relative coordinates) clipped to a rounded rect, its
@@ -218,4 +222,11 @@ inline constexpr wchar_t Branch[] = L"\xE943", Size[] = L"\xE9F9", Archive[] = L
 inline constexpr wchar_t RestoreDeleted[] = L"\xE7A7", Sync[] = L"\xE895";
 inline constexpr wchar_t Globe[] = L"\xE774"; // Files' AboutPage 打开 GitHub 存储库 HeaderIcon
 inline constexpr wchar_t Download[] = L"\xE896"; // the update button (Files: App.ThemedIcons.v4.AppUpdateAvailable)
+// Files' settings cards' FontIcon HeaderIcons (GeneralPage / LayoutPage / FoldersPage / AdvancedPage)
+inline constexpr wchar_t Language[] = L"\xF2B7", SwitchTab[] = L"\xE8AB", PaneOpen[] = L"\xE89F", Split[] = L"\xE784", WheelTabs[] = L"\xECE7";
+inline constexpr wchar_t SmoothScroll[] = L"\xEC8F"; // GeneralPage 启用平滑翻页
+inline constexpr wchar_t LayoutType[] = L"\xE8BA", SyncLayout[] = L"\xE621", Extensions[] = L"\xE8F9", ConfirmDelete[] = L"\xE74D";
+inline constexpr wchar_t GoUp[] = L"\xE8B0", HoverSelect[] = L"\xE8B3", SizeFormat[] = L"\xE67A", SingleClick[] = L"\xED25", FolderSize[] = L"\xEE40";
+inline constexpr wchar_t ExportSettings[] = L"\xEDE1", ImportSettings[] = L"\xEDE2", EditFile[] = L"\xE8DA", Background[] = L"\xE8E6";
+inline constexpr wchar_t Tray[] = L"\xE75B", Startup[] = L"\xE7E8", DefaultApp[] = L"\xEC50";
 }

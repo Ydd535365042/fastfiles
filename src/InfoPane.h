@@ -41,7 +41,7 @@ public:
     // One item (selected item, or the folder itself when nothing is selected)
     void ShowItem(PCIDLIST_ABSOLUTE pidl);
     // Several selected items: count and total size only
-    void ShowMany(int count, const std::wstring& size);
+    void ShowMany(); // several items selected (Files' NoPreviewOrDetailsAvailable: only 没有预览)
     // Rows appended to the details page (folder size from MainWindow's FolderSizer); ignored unless pidl is the item shown
     void SetExtra(PCIDLIST_ABSOLUTE pidl, std::vector<std::pair<std::wstring, std::wstring>> rows);
     // Tags of the item shown (name, color); shown = false hides the row (several items, virtual items)
@@ -78,6 +78,8 @@ private:
     RECT DetailsRect() const;
     bool Horizontal() const; // under the file area and wide: preview beside the properties (Files' Horizontal state)
     int HitTab(POINT pt) const;
+    RECT TabRect(int tab) const; // 0 详细信息, 1 预览 (the segmented pair), 2 close; client coordinates
+    int m_tabW[2]{};             // the page buttons' widths (text + padding 16,0,16,0), set in LayoutChildren
     void ClearThumb();
 
     InfoPaneEvents* m_events;

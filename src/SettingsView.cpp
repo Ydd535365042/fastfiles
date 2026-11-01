@@ -10,6 +10,9 @@ constexpr wchar_t kClass[] = L"FastFiles.Settings";
 // 96-DPI units. SettingsPage.xaml: SidebarView OpenPaneLength 240, header TextBlock Margin 16,12,0,4 (Subtitle 20px),
 // items 32px rows; content ScrollViewer Padding 24,12,24,24, page title with 12px below, SettingsCards 4px apart
 constexpr int kNavWidth = 240, kNavTop = 12 + 28 + 4 + 8, kNavItem = 32, kNavGap = 0, kPadX = 24, kHeader = 12 + 28 + 12, kCardGap = 4;
+// CompactSidebarState below a 600px page: SidebarCompactOpenPaneLength 56, the "设置" header collapsed (items from the
+// ScrollViewer's 8px padding), SidebarItem RootPanel MaxWidth 48 with the icon only
+constexpr int kNavCompact = 56, kNavCompactTop = 8, kNavCompactItem = 48, kCompactBelow = 600;
 constexpr wchar_t kClearGlyph[] = L"\xE711"; // Cancel
 // WinUI ToggleSwitch knob ~ ControlFasterAnimationDuration, page EntranceThemeTransition, NavigationView indicator
 constexpr int kToggleMs = 167, kPageMs = 250, kNavMs = 200, kPageRise = 24;
@@ -95,21 +98,28 @@ void DrawColorSwatch(HDC hdc, const Theme& t, const RECT& rc, uint32_t argb)
         }
 }
 
-// SettingsCard content starts after the HeaderIcon (20px + 20px margin)
-int LabelLeft(const Theme& t, const SettingsRow& row, int left)
+// SettingsCard content starts after the HeaderIcon (20px + 20px margin). On a page whose cards have icons, a card
+// without one lines up with them (Files: an expander's items start where its header's text does)
+int LabelLeft(const Theme& t, const SettingsRow& row, int left, bool iconColumn)
 {
-    return left + t.S(row.icon ? 16 + 20 + 20 : row.swatch ? 40 : 16);
+    return left + t.S(iconColumn && (row.icon || !row.swatch) ? 16 + 20 + 20 : row.swatch ? 40 : 16);
 }
 
 // WinUI ComboBox: items 36px apart (ComboBoxItem MinHeight 32 + 2 margins), 4px popup padding, MaxDropDownHeight 504
 constexpr int kDropItem = 36, kDropPad = 4, kDropMax = 504;
 // GridViewItem cards of Files' AppThemeResourcesItemTemplate: 120 wide, 16 + 50 + text rows, 4px apart, 8px padding
 constexpr int kTileW = 120, kTileH = 16 + 50 + 28, kTileGap = 4, kTilePad = 8, kExpanderHeader = 68;
+// SettingsCard (CommunityToolkit): MinWidth 148; under SettingsCardWrapThreshold 476 the content goes under the header
+// (RowSpacing 8, left aligned), under SettingsCardWrapNoIconThreshold 286 the HeaderIcon goes too
+constexpr int kCardMin = 148, kWrapBelow = 476, kNoIconBelow = 286, kWrapGap = 8;
 }
 
 SettingsView::~SettingsView()
 {
     m_smooth.Reset(m_scroll); // drops it from the frame clock before the window goes
+    // The tooltip's owner is the top-level window, not m_hwnd (see HomeView::Destroy): it goes by hand
+    if (m_tooltip)
+        DestroyWindow(m_tooltip);
     if (m_hwnd)
     {
         SetWindowLongPtrW(m_hwnd, GWLP_USERDATA, 0);
@@ -141,6 +151,14 @@ bool SettingsView::Create(HWND parent, const Theme* theme, int page)
             GetModuleHandleW(nullptr), this))
         return false;
     m_bar.Attach(m_hwnd, true, kBarTimer, m_theme, [this](int y) { m_smooth.Reset(y); ScrollTo(y); });
+    m_tooltip = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr, WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX,
+        CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, m_hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
+    TTTOOLINFOW ti{ sizeof(ti) };
+    ti.uFlags = TTF_SUBCLASS;
+    ti.hwnd = m_hwnd;
+    ti.uId = 1;
+    ti.lpszText = LPSTR_TEXTCALLBACKW;
+    SendMessageW(m_tooltip, TTM_ADDTOOLW, 0, reinterpret_cast<LPARAM>(&ti));
     m_navKey = m_page;
     Relayout();
     PublishDropdown();
@@ -156,6 +174,8 @@ void SettingsView::Relayout()
     m_titleFont = Derive(m_theme->ui, m_theme->S(20), FW_SEMIBOLD);  // App.Theme.SubtitleTextBlockStyle
     m_headerFont = Derive(m_theme->ui, m_theme->S(14), FW_SEMIBOLD); // BodyStrong (group headers)
     m_cardIcons = Derive(m_theme->icons, m_theme->S(20), FW_NORMAL); // SettingsCard HeaderIcon size
+    if (m_tooltip)
+        SendMessageW(m_tooltip, TTM_SETMAXTIPWIDTH, 0, m_theme->S(420));
     Layout();
     InvalidateRect(m_hwnd, nullptr, FALSE);
 }
@@ -198,14 +218,28 @@ RECT SettingsView::ContentClient() const
 {
     RECT rc{};
     GetClientRect(m_hwnd, &rc);
-    return { m_theme->S(kNavWidth), m_theme->S(kHeader), rc.right, rc.bottom };
+    return { NavWidth(), m_theme->S(kHeader), rc.right, rc.bottom };
+}
+
+bool SettingsView::Compact() const
+{
+    RECT rc{};
+    GetClientRect(m_hwnd, &rc);
+    return rc.right < m_theme->S(kCompactBelow);
+}
+
+int SettingsView::NavWidth() const
+{
+    return m_theme->S(Compact() ? kNavCompact : kNavWidth);
 }
 
 RECT SettingsView::NavRect(int page) const
 {
     const Theme& t = *m_theme;
-    const int top = t.S(kNavTop) + page * (t.S(kNavItem) + t.S(kNavGap));
-    return { t.S(8), top, t.S(kNavWidth) - t.S(8), top + t.S(kNavItem) }; // MenuItemsHost 4 + RootPanel 4 each side
+    const bool compact = Compact();
+    const int top = t.S(compact ? kNavCompactTop : kNavTop) + page * (t.S(kNavItem) + t.S(kNavGap));
+    // MenuItemsHost 4 + RootPanel 4 each side (compact: the 48px RootPanel at 4, its box 8..48)
+    return { t.S(8), top, compact ? t.S(kNavCompactItem) : t.S(kNavWidth) - t.S(8), top + t.S(kNavItem) };
 }
 
 void SettingsView::Layout()
@@ -215,10 +249,14 @@ void SettingsView::Layout()
         return;
     const Theme& t = *m_theme;
     const RECT client = ContentClient();
-    const int left = client.left + t.S(kPadX), right = std::max<int>(left + t.S(320), client.right - t.S(kPadX));
+    const int left = client.left + t.S(kPadX), right = std::max<int>(left + t.S(kCardMin), client.right - t.S(kPadX));
+    const bool wrap = right - left < t.S(kWrapBelow);
     HDC hdc = GetDC(m_hwnd);
     int y = 0;
     const auto& rows = m_pages[m_page].rows;
+    // (under 286px no card shows its HeaderIcon: the text starts at the padding)
+    m_iconColumn = right - left >= t.S(kNoIconBelow) &&
+        std::any_of(rows.begin(), rows.end(), [](const SettingsRow& r) { return r.icon != nullptr; });
     for (int i = 0; i < static_cast<int>(rows.size()); ++i)
     {
         const SettingsRow& row = rows[i];
@@ -263,12 +301,29 @@ void SettingsView::Layout()
             h = t.S(68); // SettingsCardMinHeight
             break;
         }
+        // Wrapped: Padding 16, the header line (20), RowSpacing 8, the content (ToggleSwitch 36, ComboBox / Button 32)
+        const bool hasContent = row.kind == SettingsRow::Kind::Toggle || row.kind == SettingsRow::Kind::Choice ||
+            row.kind == SettingsRow::Kind::Button || (row.kind == SettingsRow::Kind::Value && (row.value || !row.button.empty()));
+        cell.wrapped = wrap && hasContent;
+        const int contentH = row.kind == SettingsRow::Kind::Toggle ? 36 : 32;
+        if (cell.wrapped)
+            h = std::max(h, t.S(16 + 20 + kWrapGap + contentH + 16));
         cell.rc = { left, y, right, y + h };
-        const int mid = y + (row.kind == SettingsRow::Kind::Colors ? t.S(kExpanderHeader) : h) / 2;
+        // The control's vertical center (wrapped: the content row's), the content's left edge (wrapped: under the text)
+        const int mid = cell.wrapped ? y + t.S(16 + 20 + kWrapGap + contentH / 2) :
+            y + (row.kind == SettingsRow::Kind::Colors ? t.S(kExpanderHeader) : h) / 2;
+        const int contentX = LabelLeft(t, row, left, m_iconColumn);
         switch (row.kind)
         {
         case SettingsRow::Kind::Toggle:
-            cell.control = { right - t.S(16) - t.S(40), mid - t.S(10), right - t.S(16), mid + t.S(10) };
+            // RightAlignedCompactToggleSwitchStyle: the 开 / 关 text, then the 40px switch; wrapped it starts at the text
+            if (cell.wrapped)
+            {
+                const int x = contentX + std::max(TextWidth(hdc, t.ui, Tr(L"开")), TextWidth(hdc, t.ui, Tr(L"关"))) + t.S(10);
+                cell.control = { x, mid - t.S(10), x + t.S(40), mid + t.S(10) };
+            }
+            else
+                cell.control = { right - t.S(16) - t.S(40), mid - t.S(10), right - t.S(16), mid + t.S(10) };
             break;
         case SettingsRow::Kind::Choice:
         {
@@ -277,7 +332,10 @@ void SettingsView::Layout()
             for (const auto& o : row.options)
                 widest = std::max(widest, TextWidth(hdc, t.ui, o));
             const int w = std::clamp(widest + t.S(12 + 30), t.S(120), t.S(300));
-            cell.control = { right - t.S(16) - w, mid - t.S(16), right - t.S(16), mid + t.S(16) };
+            if (cell.wrapped)
+                cell.control = { contentX, mid - t.S(16), std::min<int>(contentX + w, right - t.S(16)), mid + t.S(16) };
+            else
+                cell.control = { right - t.S(16) - w, mid - t.S(16), right - t.S(16), mid + t.S(16) };
             break;
         }
         case SettingsRow::Kind::Colors:
@@ -292,14 +350,31 @@ void SettingsView::Layout()
             if (!row.button.empty())
             {
                 const int w = std::max(t.S(96), TextWidth(hdc, t.ui, row.button) + t.S(32));
-                cell.control = { right - t.S(16) - w, mid - t.S(16), right - t.S(16), mid + t.S(16) };
+                // (wrapped: a lone button under the text; a value's button stays at the end of the value's line)
+                if (cell.wrapped && row.kind == SettingsRow::Kind::Button)
+                    cell.control = { contentX, mid - t.S(16), std::min<int>(contentX + w, right - t.S(16)), mid + t.S(16) };
+                else
+                    cell.control = { right - t.S(16) - w, mid - t.S(16), right - t.S(16), mid + t.S(16) };
             }
             break;
         case SettingsRow::Kind::Shortcut:
+        {
             cell.clear = { right - t.S(8) - t.S(28), mid - t.S(14), right - t.S(8), mid + t.S(14) };
             cell.reset = { cell.clear.left - t.S(4) - t.S(76), mid - t.S(14), cell.clear.left - t.S(4), mid + t.S(14) };
-            cell.control = { cell.reset.left - t.S(8) - t.S(300), mid - t.S(14), cell.reset.left - t.S(8), mid + t.S(14) };
+            // Files' ActionsPage row: the command's text (*), then the keys (Auto): the keys area is as wide as its
+            // chips (at least the 按下快捷键 / 未设置 text), so the text keeps the rest; never outside the card
+            int keys = std::max(TextWidth(hdc, t.caption, Tr(L"按下快捷键")), TextWidth(hdc, t.caption, Tr(L"未设置"))) + t.S(12);
+            if (row.chords)
+            {
+                int chips = t.S(6);
+                for (uint32_t chord : row.chords())
+                    chips += TextWidth(hdc, t.caption, FormatShortcut(chord)) + t.S(14 + 6);
+                keys = std::max(keys, chips);
+            }
+            const int w = std::min(keys, t.S(300));
+            cell.control = { std::max<int>(left + t.S(16), cell.reset.left - t.S(8) - w), mid - t.S(14), cell.reset.left - t.S(8), mid + t.S(14) };
             break;
+        }
         default:
             break;
         }
@@ -307,8 +382,8 @@ void SettingsView::Layout()
         if (!row.detail.empty())
         {
             const bool header = row.kind == SettingsRow::Kind::Header;
-            const int labelX = header ? left + t.S(2) : LabelLeft(t, row, left);
-            const int textMid = header ? y + t.S(8) + (h - t.S(8)) / 2 : mid;
+            const int labelX = header ? left + t.S(2) : LabelLeft(t, row, left, m_iconColumn);
+            const int textMid = header ? y + t.S(8) + (h - t.S(8)) / 2 : cell.wrapped ? y + t.S(16 + 10) : mid;
             const int x = labelX + TextWidth(hdc, header ? m_headerFont : t.ui, row.label) + t.S(4);
             cell.info = { x, textMid - t.S(12), x + t.S(24), textMid + t.S(12) };
         }
@@ -350,6 +425,24 @@ int SettingsView::NavAt(POINT pt) const
             return i;
     }
     return -1;
+}
+
+void SettingsView::SetNavHot(int nav)
+{
+    if (nav == m_navHot)
+        return;
+    m_navHot = nav;
+    // One tool covers the window; move it to the hot item so the tip re-queries its text
+    if (m_tooltip)
+    {
+        SendMessageW(m_tooltip, TTM_POP, 0, 0);
+        TTTOOLINFOW ti{ sizeof(ti) };
+        ti.hwnd = m_hwnd;
+        ti.uId = 1;
+        if (nav >= 0)
+            ti.rect = NavRect(nav);
+        SendMessageW(m_tooltip, TTM_NEWTOOLRECTW, 0, reinterpret_cast<LPARAM>(&ti));
+    }
 }
 
 int SettingsView::CellAt(POINT pt, Part* part, int* tile) const
@@ -503,10 +596,12 @@ void SettingsView::MoveFocus(int delta)
 void SettingsView::Paint(HDC hdc, const RECT& rc)
 {
     const Theme& t = *m_theme;
-    const int navW = t.S(kNavWidth);
+    const int navW = NavWidth();
+    const bool compact = Compact();
     // Navigation pane: the same SidebarView as the main sidebar (flat list, no chevrons: SupportsExpansion=false)
     FillSolid(hdc, { 0, 0, navW, rc.bottom }, t.content); // inside the file area card, no divider (Files)
-    DrawLabel(hdc, m_titleFont, Tr(L"设置"), { t.S(16), t.S(12), navW - t.S(8), t.S(12 + 28) }, t.ink);
+    if (!compact)
+        DrawLabel(hdc, m_titleFont, Tr(L"设置"), { t.S(16), t.S(12), navW - t.S(8), t.S(12 + 28) }, t.ink);
     for (int i = 0; i < static_cast<int>(m_pages.size()); ++i)
     {
         const RECT row = NavRect(i);
@@ -526,7 +621,8 @@ void SettingsView::Paint(HDC hdc, const RECT& rc)
         const int iconX = box.left + t.S(1 + 3 + 8);
         if (m_pages[i].glyph)
             DrawGlyph(hdc, t.icons, m_pages[i].glyph, { iconX, box.top, iconX + t.S(16), box.bottom }, t.ink);
-        DrawLabel(hdc, t.ui, m_pages[i].name, { iconX + t.S(16 + 12), box.top, box.right - t.S(12), box.bottom - t.S(2) }, t.ink);
+        if (!compact)
+            DrawLabel(hdc, t.ui, m_pages[i].name, { iconX + t.S(16 + 12), box.top, box.right - t.S(12), box.bottom - t.S(2) }, t.ink);
     }
     // Selection indicator: slides from the previous page's item to the new one
     if (m_page < static_cast<int>(m_pages.size()))
@@ -624,18 +720,28 @@ void SettingsView::PaintRow(HDC hdc, const Cell& cell, int offsetY)
 
     // Label and detail (or this row's message); swatch rows (tags) start with their color, cards with an icon
     const RECT control = at(cell.control);
-    const int labelX = LabelLeft(t, row, r.left);
-    if (row.icon)
-        DrawGlyph(hdc, m_cardIcons, row.icon, { r.left + t.S(16), head.top, r.left + t.S(36), head.bottom }, t.ink);
+    const int labelX = LabelLeft(t, row, r.left, m_iconColumn);
+    // The header's line: the whole card, or (wrapped) the 20px line under the top padding with the content below it
+    const RECT line = cell.wrapped ? RECT{ r.left, r.top + t.S(16), r.right, r.top + t.S(16 + 20) } : head;
+    if (row.icon && m_iconColumn)
+        DrawGlyph(hdc, m_cardIcons, row.icon, { r.left + t.S(16), line.top, r.left + t.S(36), line.bottom }, t.ink);
     if (row.swatch)
     {
-        const int d = t.S(12), cx = r.left + t.S(22), cy = (r.top + r.bottom) / 2;
+        const int d = t.S(12), cx = r.left + t.S(22), cy = (line.top + line.bottom) / 2;
         FillRound(hdc, { cx - d / 2, cy - d / 2, cx - d / 2 + d, cy - d / 2 + d }, d / 2, row.swatchColor);
     }
-    const int textRight = (IsRectEmpty(&cell.control) ? r.right - t.S(16) : control.left - t.S(16));
+    const int textRight = (IsRectEmpty(&cell.control) || cell.wrapped ? r.right - t.S(16) : control.left - t.S(16));
     // Only a rejected shortcut shows a second line (its error); explanations live behind the (i)
     const std::wstring message = m_messageCommand == row.command && !row.command.empty() ? m_message : std::wstring();
-    if (row.kind == SettingsRow::Kind::Value && row.value)
+    if (row.kind == SettingsRow::Kind::Value && row.value && cell.wrapped)
+    {
+        // Wrapped value rows: the label on the header line, the value under it (up to the button at its end)
+        const std::wstring value = row.value();
+        DrawLabel(hdc, t.ui, row.label, { labelX, line.top, textRight, line.bottom }, t.ink);
+        const int valueRight = IsRectEmpty(&cell.control) ? r.right - t.S(16) : control.left - t.S(12);
+        DrawLabel(hdc, t.ui, value, { labelX, line.bottom + t.S(kWrapGap), valueRight, line.bottom + t.S(kWrapGap + 32) }, t.muted, DT_PATH_ELLIPSIS);
+    }
+    else if (row.kind == SettingsRow::Kind::Value && row.value)
     {
         // Value rows: label left (after the HeaderIcon, like every card), value right (before the button)
         const std::wstring value = row.value();
@@ -644,7 +750,7 @@ void SettingsView::PaintRow(HDC hdc, const Cell& cell, int offsetY)
     }
     else if (message.empty())
     {
-        DrawLabel(hdc, t.ui, row.label, { labelX, head.top, IsRectEmpty(&cell.info) ? textRight : std::min<int>(textRight, at(cell.info).left + t.S(4)), head.bottom }, t.ink);
+        DrawLabel(hdc, t.ui, row.label, { labelX, line.top, IsRectEmpty(&cell.info) ? textRight : std::min<int>(textRight, at(cell.info).left + t.S(4)), line.bottom }, t.ink);
     }
     else
     {
@@ -674,7 +780,7 @@ void SettingsView::PaintRow(HDC hdc, const Cell& cell, int offsetY)
         const int cy = (control.top + control.bottom) / 2;
         FillRound(hdc, { cx - knob / 2, cy - knob / 2, cx + knob / 2, cy + knob / 2 }, knob / 2,
             Mix(t.muted, t.dark ? t.content : t.fillWhite, pct));
-        DrawLabel(hdc, t.ui, on ? Tr(L"开") : Tr(L"关"), { control.left - t.S(40), r.top, control.left - t.S(10), r.bottom }, t.ink, DT_RIGHT);
+        DrawLabel(hdc, t.ui, on ? Tr(L"开") : Tr(L"关"), { control.left - t.S(40), control.top - t.S(8), control.left - t.S(10), control.bottom + t.S(8) }, t.ink, DT_RIGHT);
         break;
     }
     case SettingsRow::Kind::Choice:
@@ -1232,6 +1338,7 @@ LRESULT SettingsView::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
     {
     case WM_SIZE:
         CloseDropdown();
+        SetNavHot(-1); // the items move when the pane turns compact / expanded
         Layout();
         InvalidateRect(m_hwnd, nullptr, FALSE);
         return 0;
@@ -1268,7 +1375,8 @@ LRESULT SettingsView::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
         {
             if (m_hot >= 0 || m_navHot >= 0)
             {
-                m_hot = m_navHot = m_hotTile = -1;
+                m_hot = m_hotTile = -1;
+                SetNavHot(-1);
                 m_hotPart = Part::None;
                 InvalidateRect(m_hwnd, nullptr, FALSE);
             }
@@ -1294,7 +1402,7 @@ LRESULT SettingsView::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
             m_hot = cell;
             m_hotPart = part;
             m_hotTile = tile;
-            m_navHot = nav;
+            SetNavHot(nav);
             InvalidateRect(m_hwnd, nullptr, FALSE);
         }
         return 0;
@@ -1302,7 +1410,8 @@ LRESULT SettingsView::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
     case WM_MOUSELEAVE:
         m_tracking = false;
         m_bar.OnMouseLeave();
-        m_hot = m_navHot = -1;
+        m_hot = -1;
+        SetNavHot(-1);
         m_hotPart = Part::None;
         InvalidateRect(m_hwnd, nullptr, FALSE);
         return 0;
@@ -1546,6 +1655,14 @@ LRESULT SettingsView::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
             m_bubble = -1;
         }
         InvalidateRect(m_hwnd, nullptr, FALSE);
+        return 0;
+    case WM_NOTIFY:
+        if (auto* info = reinterpret_cast<NMTTDISPINFOW*>(lp); info->hdr.hwndFrom == m_tooltip && info->hdr.code == TTN_GETDISPINFOW)
+        {
+            // Files: SettingsNavigationItem.ToolTip = Text
+            m_tipText = m_navHot >= 0 && m_navHot < static_cast<int>(m_pages.size()) ? m_pages[m_navHot].name : std::wstring();
+            info->lpszText = m_tipText.empty() ? nullptr : m_tipText.data();
+        }
         return 0;
     case WM_NCDESTROY:
         SetWindowLongPtrW(m_hwnd, GWLP_USERDATA, 0);

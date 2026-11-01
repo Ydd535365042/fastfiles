@@ -39,6 +39,7 @@ struct AppSettings
     bool singleInstance = true;              // launching again opens a tab in the running window
     bool background = false;                 // closing the window leaves FastFiles in the notification area
     bool reverseTabWheel = false;            // Files: 反转标签页滚轮切换方向
+    bool smoothScroll = true;                // Files: 启用平滑翻页 (EnableSmoothScrolling, default on)
     bool tabActions = true;                  // Files: 在标题栏中显示标签操作按钮
     bool showHidden = false;                 // Files: 显示隐藏的项目 (FastFiles' own, the system setting is untouched)
     bool showProtected = false;              // Files: 显示受保护的系统文件

@@ -13,7 +13,7 @@
 namespace
 {
 constexpr wchar_t kClass[] = L"FastFiles.InfoPane";
-constexpr int kHeader = 44, kPad = 14, kPreviewHead = 52;
+constexpr int kHeader = 12 + 32 + 12, kPad = 14, kPreviewHead = 52;
 
 std::wstring FormatBytes(ULONGLONG bytes)
 {
@@ -305,20 +305,30 @@ void InfoPane::UpdateBar()
     m_bar.Set(m_page == Page::Details && m_contentHeight > view ? m_contentHeight : 0, view, m_scroll, strip, m_theme->S(32));
 }
 
-int InfoPane::HitTab(POINT pt) const
+// Files' header: the 详细信息 / 预览 RadioButtons in a StackPanel (Margin 12, centred, Padding -1 inside its 1px
+// border), each 32 high with padding 16,0,16,0. The close button (FastFiles') sits at the right end, 28 wide
+RECT InfoPane::TabRect(int tab) const
 {
     const Theme& t = *m_theme;
     RECT rc;
     GetClientRect(m_hwnd, &rc);
-    const int top = t.S(8), bottom = t.S(kHeader - 8);
-    if (pt.y < top || pt.y >= bottom)
-        return -1;
-    if (pt.x >= t.S(kPad) && pt.x < t.S(kPad + 56))
-        return 0;
-    if (pt.x >= t.S(kPad + 60) && pt.x < t.S(kPad + 116))
-        return 1;
-    if (pt.x >= rc.right - t.S(kPad + 28) && pt.x < rc.right - t.S(kPad - 4))
-        return 2;
+    const int top = t.S(12), bottom = t.S(12 + 32);
+    const RECT close{ rc.right - t.S(kPad + 28), top, rc.right - t.S(kPad - 4), bottom };
+    if (tab == 2)
+        return close;
+    const int pair = m_tabW[0] + m_tabW[1];
+    const int left = std::clamp<int>((rc.right - pair) / 2, t.S(12), std::max<int>(t.S(12), close.left - t.S(4) - pair));
+    return tab == 0 ? RECT{ left, top, left + m_tabW[0], bottom } : RECT{ left + m_tabW[0], top, left + pair, bottom };
+}
+
+int InfoPane::HitTab(POINT pt) const
+{
+    for (int i = 0; i < 3; ++i)
+    {
+        const RECT r = TabRect(i);
+        if (PtInRect(&r, pt))
+            return i;
+    }
     return -1;
 }
 
@@ -327,6 +337,12 @@ void InfoPane::LayoutChildren()
     if (!m_hwnd)
         return;
     const Theme& t = *m_theme;
+    if (HDC dc = GetDC(m_hwnd))
+    {
+        m_tabW[0] = TextWidth(dc, t.ui, Tr(L"详细信息")) + t.S(32);
+        m_tabW[1] = TextWidth(dc, t.ui, Tr(L"预览")) + t.S(32);
+        ReleaseDC(m_hwnd, dc);
+    }
     RECT body = BodyRect();
     body.top += t.S(kPreviewHead);
     if (m_kind == Kind::Archive)
@@ -414,7 +430,7 @@ void InfoPane::NameFocus()
 {
     // (the labels it shows: no new strings)
     const wchar_t* name = m_focusPart == PartClose ? Tr(L"关闭") : m_focusPart == PartTags ? (m_tags.empty() ? Tr(L"+ 添加标签") : Tr(L"编辑"))
-                        : m_page == Page::Details ? Tr(L"详情") : Tr(L"预览");
+                        : m_page == Page::Details ? Tr(L"详细信息") : Tr(L"预览");
     SetWindowTextW(m_hwnd, name);
 }
 
@@ -460,15 +476,15 @@ void InfoPane::ShowItem(PCIDLIST_ABSOLUTE pidl)
     Start();
 }
 
-void InfoPane::ShowMany(int count, const std::wstring& size)
+void InfoPane::ShowMany()
 {
     ++m_generation; // drop any result still in flight
     UnloadHandler();
     ClearThumb();
     m_pidl.reset();
     m_kind = Kind::Many;
-    m_name = Tr(L"已选择 ") + std::to_wstring(count) + Tr(L" 个项目");
-    m_type = size.empty() ? L"" : Tr(L"共 ") + size;
+    m_name.clear();
+    m_type.clear();
     m_note.clear();
     m_props.clear();
     m_extra.clear();
@@ -661,24 +677,38 @@ void InfoPane::Paint(HDC hdc, const RECT& rc)
     GetClientRect(m_hwnd, &client);
     FillSolid(hdc, rc, t.toolbar); // inside its card (App.Theme.InfoPane.BackgroundBrush)
 
-    // Header: tabs + close
-    const int top = t.S(8), bottom = t.S(kHeader - 8);
-    const RECT tabs[3] = { { t.S(kPad), top, t.S(kPad + 56), bottom }, { t.S(kPad + 60), top, t.S(kPad + 116), bottom },
-        { client.right - t.S(kPad + 28), top, client.right - t.S(kPad - 4), bottom } };
+    // Header: the segmented 详细信息 / 预览 pair (StackPanel: SubtleFillColorTertiary, DividerStroke border, corner 4;
+    // Local.RadioButtonStyle: TextFillColorSecondary, primary under the mouse; checked: ControlFillColorDefault, the
+    // elevation border and a 16x3 SystemAccentColor pill at the bottom), then the close button
+    const RECT tabs[3] = { TabRect(0), TabRect(1), TabRect(2) };
+    const RECT pair{ tabs[0].left, tabs[0].top, tabs[1].right, tabs[1].bottom };
+    FillRound(hdc, pair, t.S(4), Mix(t.toolbar, t.overlay, t.dark ? 4 : 2));
+    FrameRound(hdc, pair, t.S(4), t.line);
     for (int i = 0; i < 3; ++i)
     {
         const bool on = i < 2 && static_cast<int>(m_page) == i;
-        if (on || i == m_hotTab)
-            FillRound(hdc, tabs[i], t.S(5), on ? (i == m_hotTab ? Mix(t.selected, t.ink, 6) : t.selected) : t.hover);
         if (i < 2)
-            DrawLabel(hdc, t.ui, i == 0 ? Tr(L"详情") : Tr(L"预览"), tabs[i], t.ink, DT_CENTER);
+        {
+            if (on)
+            {
+                FillRound(hdc, tabs[i], t.S(4), t.controlFill);
+                FrameRound(hdc, tabs[i], t.S(4), t.controlStroke);
+                const int cx = (tabs[i].left + tabs[i].right) / 2;
+                FillRound(hdc, { cx - t.S(8), tabs[i].bottom - t.S(3), cx + t.S(8), tabs[i].bottom }, t.S(1), t.systemAccent);
+            }
+            DrawLabel(hdc, t.ui, i == 0 ? Tr(L"详细信息") : Tr(L"预览"), tabs[i], on || i == m_hotTab ? t.ink : t.muted, DT_CENTER);
+        }
         else
+        {
+            if (i == m_hotTab)
+                FillRound(hdc, tabs[i], t.S(5), t.hover);
             DrawGlyph(hdc, t.iconsSmall, Glyph::Close, tabs[i], t.muted);
+        }
         // The focus visual: on the checked page button (the pair's one stop), or on the close button
         const bool focused = m_ring && GetFocus() == m_hwnd &&
             ((m_focusPart == PartPages && on) || (m_focusPart == PartClose && i == 2));
         if (focused)
-            DrawFocusVisual(hdc, t, tabs[i], t.S(5), on ? t.selected : t.toolbar, &client);
+            DrawFocusVisual(hdc, t, tabs[i], t.S(i < 2 ? 4 : 5), on ? t.controlFill : t.toolbar, &client);
     }
 
     const RECT body = BodyRect();
@@ -695,10 +725,19 @@ void InfoPane::Paint(HDC hdc, const RECT& rc)
         FillRound(hdc, box, t.S(6), t.content);
         FrameRound(hdc, box, t.S(6), t.line);
         const RECT inner{ box.left + t.S(8), box.top + t.S(8), box.right - t.S(8), box.bottom - t.S(8) };
+        if (m_kind == Kind::Many)
+        {
+            // Files' NoPreviewOrDetailsAvailable: PreviewErrorText alone, the details collapsed
+            DrawLabel(hdc, t.caption, Tr(L"没有预览"), inner, t.muted, DT_CENTER);
+            m_tagsRect = m_tagsButton = {};
+            m_contentHeight = box.bottom + m_scroll - body.top;
+            RestoreDC(hdc, saved);
+            UpdateBar();
+            m_bar.Paint(hdc, rc);
+            return;
+        }
         if (m_thumb)
             DrawFit(hdc, m_thumb, m_thumbAlpha, inner);
-        else if (m_kind == Kind::Many)
-            DrawGlyph(hdc, t.icons, L"\xE8A5", inner, t.muted);
         else if (m_icon >= 0 && m_images)
             ImageList_Draw(m_images, m_icon, hdc, (inner.left + inner.right - iconW) / 2, (inner.top + inner.bottom - iconH) / 2, ILD_TRANSPARENT);
 
@@ -840,7 +879,7 @@ void InfoPane::Paint(HDC hdc, const RECT& rc)
         DrawLabel(hdc, t.caption, m_note.empty() || m_kind != Kind::Text ? m_type : m_type + L" · " + m_note,
             { textX, mid + t.S(2), head.right, head.bottom }, t.muted);
 
-        RECT area{ body.left, body.top + t.S(kPreviewHead), body.right, body.bottom };
+        RECT area{ body.left, m_kind == Kind::Many ? body.top : body.top + t.S(kPreviewHead), body.right, body.bottom };
         if (m_kind == Kind::Archive)
         {
             // Files' two rows: the item count, then 解压缩大小
@@ -862,7 +901,7 @@ void InfoPane::Paint(HDC hdc, const RECT& rc)
         {
             FillRound(hdc, area, t.S(6), t.content);
             FrameRound(hdc, area, t.S(6), t.line);
-            const std::wstring note = m_kind == Kind::Many ? Tr(L"选中多个项目时不显示预览") : m_note.empty() ? Tr(L"此文件没有可用的预览") : m_note;
+            const std::wstring note = m_kind == Kind::Many ? Tr(L"没有预览") : m_note.empty() ? Tr(L"此文件没有可用的预览") : m_note;
             DrawLabel(hdc, t.caption, note, area, t.muted, DT_CENTER);
         }
         else if (m_kind == Kind::Handler && !m_handler)

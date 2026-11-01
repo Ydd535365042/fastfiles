@@ -41,7 +41,8 @@ HomeTagGroup CopyTagGroup(const HomeTagGroup& group);
 HomeItem CopyHomeItem(const HomeItem& item);
 
 // OpenTag / OpenAllTagged: key is the tag id (Files' ViewMoreCommand / OpenAllCommand)
-enum class HomeAction { Pin, Unpin, RemoveRecent, ClearRecent, Refresh, ToggleSection, OpenTag, OpenAllTagged };
+// HideSection: turn the widget off (the "禁用" button of the empty network widget)
+enum class HomeAction { Pin, Unpin, RemoveRecent, ClearRecent, Refresh, ToggleSection, OpenTag, OpenAllTagged, HideSection };
 
 struct HomeEvents
 {
@@ -70,8 +71,9 @@ public:
 
 private:
     // item: >= 0 an item; -1 section header; -2 empty-section hint; -3 tag container (backdrop only);
-    // -4 tag title (opens the tag); -5 the container's "..." button. group: the tag (SecTags only)
-    enum : int { kHeader = -1, kHint = -2, kContainer = -3, kTagTitle = -4, kTagMore = -5 };
+    // -4 tag title (opens the tag); -5 the container's "..." button; -6 the empty network widget's "禁用" button.
+    // group: the tag (SecTags only)
+    enum : int { kHeader = -1, kHint = -2, kContainer = -3, kTagTitle = -4, kTagMore = -5, kDisable = -6 };
     struct Cell
     {
         Section section = SecQuick;

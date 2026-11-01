@@ -444,6 +444,12 @@ void HomeView::Activate(int cell, OpenMode mode)
         m_events->OnHomeAction(HomeAction::ToggleSection, {}, nullptr, section);
         return;
     }
+    if (m_cells[cell].item == kDisable)
+    {
+        // NoNetworkLocationsInfoBarButton_Click: ShowNetworkLocationsWidget = false
+        m_events->OnHomeAction(HomeAction::HideSection, {}, nullptr, section);
+        return;
+    }
     if (m_cells[cell].item == kTagTitle || m_cells[cell].item == kTagMore)
     {
         const HomeTagGroup* group = GroupAt(cell);

@@ -387,6 +387,7 @@ private:
     bool m_selectionDirty = true;
     int m_hot = -1, m_pressed = -1, m_headerHot = -1;
     std::wstring m_renameFrom;          // file system name being renamed
+    RECT m_renameBox{};                 // the rename text box's frame around m_edit (m_list client coordinates)
 
     // Files' SelectionCheckbox over the icon (shown on selected rows with 项目复选框 on, and always under the mouse; a click
     // adds / removes just that row) and the header's SelectAllCheckbox (checked: all, mixed: some; a click selects all

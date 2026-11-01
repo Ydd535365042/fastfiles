@@ -321,6 +321,15 @@ void FileList::DrawItems(HDC hdc, const RECT& clip)
         }
     }
     DrawFocusFrame(hdc);
+    if (m_edit)
+    {
+        // The rename box (focused WinUI TextBox): corner 4, 1px ControlStroke frame, 2px accent line along the bottom
+        const Theme& t = *m_theme;
+        const RECT& b = m_renameBox;
+        FillRound(hdc, b, t.S(4), t.renameField);
+        FrameRound(hdc, b, t.S(4), t.controlStroke);
+        FillRound(hdc, { b.left + t.S(1), b.bottom - t.S(2), b.right - t.S(1), b.bottom }, t.S(1), t.accent);
+    }
     if (m_listed && Count() == 0)
         DrawEmpty(hdc, client);
     RequestThumbs(); // (what was painted without its picture)
@@ -421,7 +430,7 @@ void FileList::ApplyTheme()
     BuildLayers();
     if (m_editBrush)
         DeleteObject(m_editBrush);
-    m_editBrush = CreateSolidBrush(t.field);
+    m_editBrush = CreateSolidBrush(t.renameField);
     DarkMode::ApplyControl(m_list, t.dark); // (its scroll bars are ScrollOverlay's now; the theme still feeds the tooltips)
     UpdateBars();
     SendMessageW(m_header, WM_SETFONT, reinterpret_cast<WPARAM>(t.caption), FALSE);

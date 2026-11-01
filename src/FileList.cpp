@@ -164,7 +164,7 @@ LRESULT CALLBACK FileList::HostProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         if (self && self->m_theme)
         {
             SetTextColor(reinterpret_cast<HDC>(wp), self->m_theme->ink);
-            SetBkColor(reinterpret_cast<HDC>(wp), self->m_theme->field);
+            SetBkColor(reinterpret_cast<HDC>(wp), self->m_theme->renameField);
             return reinterpret_cast<LRESULT>(self->m_editBrush);
         }
         break;

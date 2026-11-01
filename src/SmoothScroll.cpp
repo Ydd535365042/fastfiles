@@ -39,10 +39,17 @@ double SmoothScroll::At(double now, double* velocity) const
     return m_from + dist * h01 + d * m_v0 * h10;
 }
 
+namespace { std::atomic<bool> g_smoothEnabled{ true }; } // UI threads read it; the settings page sets it
+
+void SmoothScroll::SetEnabled(bool on)
+{
+    g_smoothEnabled = on;
+}
+
 void SmoothScroll::StartOrRetarget(HWND hwnd, int newTarget, bool immediate)
 {
     m_hwnd = hwnd;
-    if (immediate || !AnimationsEnabled())
+    if (immediate || !g_smoothEnabled || !AnimationsEnabled())
     {
         m_target = newTarget;
         m_current = m_from = newTarget;

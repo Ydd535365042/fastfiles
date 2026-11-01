@@ -164,14 +164,26 @@ void HomeView::Layout()
         const int s = section;
         const auto* items = Items(section);
         const int count = section == SecTags ? (m_data ? static_cast<int>(m_data->tags.size()) : 0) : items ? static_cast<int>(items->size()) : 0;
-        if ((s == SecNetwork && count == 0) || (m_hidden & (1u << s)))
-            continue; // like Files: no network widget when there's nothing to show; widgets can be turned off
+        if (m_hidden & (1u << s))
+            continue; // widgets can be turned off (Files' Show*Widget settings)
         if (y > t.S(16))
             y += t.S(18);
         m_cells.push_back({ section, kHeader, { left - t.S(6), y, left + t.S(220), y + t.S(28) } });
         y += t.S(28) + t.S(4);
         if (m_collapsed & (1u << s))
             continue;
+        if (count == 0 && s == SecNetwork)
+        {
+            // NoNetworkLocationsInfo: an informational InfoBar (not closable, 1px border) whose content row is the
+            // text and a "禁用" button (Margin 8; Button padding 11,5,11,6) that turns the widget off
+            const int barH = t.S(1 + 8 + 32 + 8 + 1), btnH = t.S(32);
+            const int btnW = TextWidth(dc, t.ui, Tr(L"禁用")) + t.S(22);
+            m_cells.push_back({ section, kHint, { left, y, right, y + barH } });
+            const int bx = std::max(left + t.S(48), right - t.S(1 + 8) - btnW), by = y + (barH - btnH) / 2;
+            m_cells.push_back({ section, kDisable, { bx, by, bx + btnW, by + btnH } });
+            y += barH;
+            continue;
+        }
         if (count == 0)
         {
             m_cells.push_back({ section, kHint, { left, y, right, y + t.S(36) } });
@@ -217,11 +229,13 @@ void HomeView::Layout()
             }
             continue;
         }
-        // Card grid: as many columns as fit at the minimum card width, stretched to fill the row
-        const int minW = s == SecQuick ? t.S(180) : t.S(240);
-        const int cardH = s == SecQuick ? t.S(60) : t.S(74);
-        const int cols = std::max(1, (width + gap) / (minW + gap));
-        const int cardW = (width - gap * (cols - 1)) / cols;
+        // Card grid (UniformGridLayout, 72 high, 8 apart): QuickAccessWidget min 100 wide, up to 6 columns, stretched
+        // to fill (ItemsStretch Fill); DrivesWidget / NetworkLocationsWidget 240 wide, not stretched (ItemsStretch None)
+        const int minW = s == SecQuick ? t.S(100) : std::min(t.S(240), width);
+        const int cardH = t.S(72);
+        const int fit = std::max(1, (width + gap) / (minW + gap));
+        const int cols = s == SecQuick ? std::min(fit, 6) : fit;
+        const int cardW = s == SecQuick ? (width - gap * (cols - 1)) / cols : minW;
         for (int i = 0; i < count; ++i)
         {
             const int col = i % cols, row = i / cols;
@@ -362,42 +376,40 @@ void HomeView::PaintCard(HDC hdc, const Cell& cell, const HomeItem& item, RECT r
     const Theme& t = *m_theme;
     FillRound(hdc, r, t.S(6), down ? t.cardPressed : hot ? t.cardHover : t.card);
     FrameRound(hdc, r, t.S(6), t.line);
-    const int icon = cell.section == SecQuick ? t.S(32) : t.S(40);
-    const int ix = r.left + t.S(12);
-    DrawIcon(hdc, item.icon, ix, (r.top + r.bottom - icon) / 2, icon);
-    const int tx = ix + icon + t.S(10), tr = r.right - t.S(12);
+    const int icon = t.S(32), pad = t.S(8);
     const COLORREF ink = item.missing ? Mix(t.ink, t.card, 50) : t.ink;
     if (cell.section == SecQuick)
     {
-        const int mid = (r.top + r.bottom) / 2;
-        DrawLabel(hdc, t.ui, item.name, { tx, mid - t.S(19), tr, mid + t.S(1) }, ink);
-        DrawLabel(hdc, t.caption, item.missing ? Tr(L"找不到此位置") : Tr(L"已固定"), { tx, mid + t.S(1), tr, mid + t.S(19) }, t.muted);
+        // QuickAccessWidget: Padding 8; the 32px icon centred above the name (one line, centred, ellipsis), the pin
+        // (E840, FontSize 12) in the top right corner. Every card here is a pinned folder (IsPinned)
+        const int nameTop = r.bottom - pad - t.S(20);
+        DrawIcon(hdc, item.icon, (r.left + r.right - icon) / 2, (r.top + pad + nameTop - icon) / 2, icon);
+        DrawLabel(hdc, t.ui, item.name, { r.left + pad, nameTop, r.right - pad, r.bottom - pad }, ink, DT_CENTER);
+        DrawGlyph(hdc, t.iconsMid, L"\xE840", { r.right - pad - t.S(12), r.top + pad, r.right - pad, r.top + pad + t.S(12) }, ink);
         return;
     }
+    // DrivesWidget / NetworkLocationsWidget: Margin 8, columns 32 / * / Auto 8 apart, three equal rows: the name, the
+    // capacity bar, "{0} 可用，共 {1}" (the bar and the text only with ShowDriveDetails, i.e. when the size is known)
+    const int ix = r.left + pad;
+    DrawIcon(hdc, item.icon, ix, (r.top + r.bottom - icon) / 2, icon);
+    const int tx = ix + icon + pad, tr = r.right - pad;
+    const int inner = r.bottom - r.top - pad * 2;
+    const int row1 = r.top + pad + inner / 3, row2 = r.top + pad + inner * 2 / 3;
+    DrawLabel(hdc, t.ui, item.name, { tx, r.top + pad, tr, row1 }, ink);
     if (!item.totalBytes)
-    {
-        // Network folder / share without capacity: name plus where it points
-        const bool shell = item.path.empty() || item.path.rfind(L"::", 0) == 0;
-        const int mid = (r.top + r.bottom) / 2;
-        DrawLabel(hdc, t.ui, item.name, shell ? RECT{ tx, r.top, tr, r.bottom } : RECT{ tx, mid - t.S(19), tr, mid + t.S(1) }, ink);
-        if (!shell)
-            DrawLabel(hdc, t.caption, item.path, { tx, mid + t.S(1), tr, mid + t.S(19) }, t.muted);
         return;
-    }
-    const int top = (r.top + r.bottom) / 2 - t.S(27);
-    DrawLabel(hdc, t.ui, item.name, { tx, top, tr, top + t.S(20) }, ink);
-    DrawLabel(hdc, t.caption, Tr(L"可用 ") + FormatBytes(item.freeBytes) + Tr(L"，共 ") + FormatBytes(item.totalBytes),
-        { tx, top + t.S(20), tr, top + t.S(38) }, t.muted);
-    // Capacity bar, red under 10% free (same rule as the sidebar). WinUI ProgressBar: the 1px track
+    DrawLabel(hdc, t.caption, FormatBytes(item.freeBytes) + Tr(L" 可用，共 ") + FormatBytes(item.totalBytes),
+        { tx, row2, tr, r.bottom - pad }, ink);
+    // WinUI ProgressBar (default accent, Grid column 1, so it ends 8 before the Auto column): the 1px track
     // (ProgressBarTrackHeight) across the whole width, centred under the 3px indicator (ProgressBarMinHeight, radius 1.5)
-    const int barTop = top + t.S(45), barBottom = barTop + std::max(3, t.S(3));
+    const int barRight = tr - pad;
+    const int barH = std::max(3, t.S(3)), barTop = (row1 + row2 - barH) / 2, barBottom = barTop + barH;
     const int trackTop = (barTop + barBottom) / 2;
-    FillSolid(hdc, { tx, trackTop, tr, trackTop + std::max(1, t.S(1)) }, t.progressTrack);
+    FillSolid(hdc, { tx, trackTop, barRight, trackTop + std::max(1, t.S(1)) }, t.progressTrack);
     const ULONGLONG used = item.totalBytes - std::min(item.freeBytes, item.totalBytes);
-    const int w = static_cast<int>((tr - tx) * (used / static_cast<double>(item.totalBytes)));
+    const int w = static_cast<int>((barRight - tx) * (used / static_cast<double>(item.totalBytes)));
     if (w > 0)
-        FillRound(hdc, { tx, barTop, tx + std::max(w, t.S(3)), barBottom }, std::max(1, (barBottom - barTop) / 2),
-            item.freeBytes * 10 < item.totalBytes ? t.closeHover : t.accent);
+        FillRound(hdc, { tx, barTop, tx + std::max(w, t.S(3)), barBottom }, std::max(1, barH / 2), t.accent);
 }
 
 void HomeView::PaintRecent(HDC hdc, const HomeItem& item, RECT r, bool hot, bool down)
@@ -486,6 +498,24 @@ void HomeView::Paint(HDC hdc, const RECT& rc)
             DrawGlyph(hdc, t.iconsSmall, collapsed ? Glyph::ChevronRight : Glyph::ChevronDown,
                 { r.left + t.S(14) + w, r.top, r.left + t.S(30) + w, r.bottom }, hot ? t.ink : t.muted);
         }
+        else if (cell.item == kHint && cell.section == SecNetwork)
+        {
+            // InfoBar (Informational): SystemFillColorAttentionBackground, CardStroke border, corner 4; the 16px
+            // icon (F136 disc in SystemFillColorAttention, F13F on it in TextFillColorInverse), the text next to it
+            FillRound(hdc, r, t.S(4), t.attentionBackground);
+            FrameRound(hdc, r, t.S(4), t.cardStroke);
+            const RECT icon{ r.left + t.S(1 + 16), r.top, r.left + t.S(1 + 16 + 16), r.bottom };
+            DrawGlyph(hdc, t.icons, L"\xF136", icon, t.attention);
+            DrawGlyph(hdc, t.icons, L"\xF13F", icon, t.textOnAccent);
+            const int textRight = i + 1 < m_cells.size() ? static_cast<int>(ClientRect(static_cast<int>(i) + 1).left) - t.S(8) : r.right - t.S(16);
+            DrawLabel(hdc, t.ui, Tr(L"没有网络位置。如果你不使用网络位置，可以禁用该小组件。"), { icon.right + t.S(14), r.top, textRight, r.bottom }, t.ink);
+        }
+        else if (cell.item == kDisable)
+        {
+            FillRound(hdc, r, t.S(4), down ? t.controlFillPressed : hot ? t.controlFillHover : t.controlFill);
+            FrameRound(hdc, r, t.S(4), t.controlStroke);
+            DrawLabel(hdc, t.ui, Tr(L"禁用"), r, down ? t.muted : t.ink, DT_CENTER);
+        }
         else if (cell.item == kHint)
         {
             const wchar_t* hint = cell.section == SecQuick || cell.section == SecTags ? L""
@@ -500,8 +530,18 @@ void HomeView::Paint(HDC hdc, const RECT& rc)
             else
                 PaintCard(hdc, cell, *item, r, hot, down);
         }
-        if (focused && m_keyboardFocus && static_cast<int>(i) == m_focus)
-            FrameRound(hdc, { r.left + 1, r.top + 1, r.right - 1, r.bottom - 1 }, t.S(6), t.ink);
+    }
+    // WinUI's system focus visual (keyboard only), after every cell so the next card's fill doesn't cover its ring
+    if (focused && m_keyboardFocus && m_focus >= 0 && m_focus < static_cast<int>(m_cells.size()))
+    {
+        RECT client;
+        GetClientRect(m_hwnd, &client);
+        const Cell& f = m_cells[m_focus];
+        // The cards, headers and buttons are Buttons (FocusVisualMargin -3); recent files and the tag containers'
+        // items are ListView rows (ListViewItem: 0)
+        const bool row = f.item >= 0 && (f.section == SecRecent || f.section == SecTags);
+        const int radius = f.item == kDisable || row ? t.S(4) : t.S(6);
+        DrawFocusVisual(hdc, t, ClientRect(m_focus), radius, t.content, &client, row ? 0 : 3);
     }
     m_bar.Paint(hdc, rc);
 }

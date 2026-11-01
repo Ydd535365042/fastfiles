@@ -384,6 +384,7 @@ void MainWindow::ApplySettings()
     m_center.SetAlways(m_settings.statusCenterAlways);
     m_center.SetTipPending(m_settings.statusCenterTip);
     m_center.Refresh();
+    SmoothScroll::SetEnabled(m_settings.smoothScroll);
     if (m_prefs.columnLines != m_settings.columnLines)
     {
         m_prefs.columnLines = m_settings.columnLines;
@@ -462,6 +463,16 @@ void MainWindow::SetDefaultLayout(int layout)
     // Files: the adaptive layout isn't available while every folder shares one layout
     if (m_settings.syncLayout && m_settings.defaultLayout == static_cast<int>(ViewLayout::Adaptive))
         m_settings.defaultLayout = static_cast<int>(ViewLayout::Details);
+    SaveAndBroadcast();
+    ApplySettings();
+}
+
+// The empty network widget's "禁用" (Files' NoNetworkLocationsInfoBarButton: ShowNetworkLocationsWidget = false)
+void MainWindow::HideHomeWidget(int section)
+{
+    if (section < 0 || section >= static_cast<int>(ARRAYSIZE(kHomeWidgets)))
+        return;
+    AppSettings::Toggle(m_settings.homeHidden, kHomeWidgets[section], true);
     SaveAndBroadcast();
     ApplySettings();
 }
@@ -667,7 +678,7 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
 
     // 常规
     {
-        SettingsPage p{ Glyph::Settings, Tr(L"常规"), {} };
+        SettingsPage p{ Glyph::Settings, Tr(L"通用"), {} }; // Files' Strings.General
         // Files' GeneralPage 语言 (AppLanguageHelper): 使用系统设置 first; a change asks to restart
         static const std::vector<Lang::Language> languages = Lang::Available();
         std::vector<std::wstring> languageNames;
@@ -690,6 +701,7 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
                 if (ContentDialog::Confirm(owner, &m_theme, L"FastFiles", Tr(L"若要应用这些设置，需要重新启动应用程序。是否立即重启？"), Tr(L"是"), Tr(L"否")))
                     RestartApp();
             }));
+        p.rows.back().icon = Glyph::Language;
         // Files' DateFormat card (应用 / 系统 / 通用) with today's date as its sample
         p.rows.push_back(choice(Tr(L"日期格式"), Tr(L"用于详细信息窗格和主页的最近使用的文件；文件列表的日期列由 Windows 显示。"),
             { Tr(L"应用"), Tr(L"系统"), Tr(L"通用") }, [this] { return m_settings.dateFormat; },
@@ -725,6 +737,7 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
             [this, changed](int i) { m_settings.newTab = static_cast<AppSettings::NewTab>(i); changed(); }));
         p.rows.push_back(toggle(Tr(L"总是切换到新创建的标签页"), L"", [this] { return m_settings.switchNewTab; },
             [this, changed](bool on) { m_settings.switchNewTab = on; changed(); }));
+        p.rows.back().icon = Glyph::SwitchTab;
         p.rows.push_back(header(Tr(L"主页小组件")));
         // Files' GeneralPage widget order: quick access, drives, network locations, file tags, recent files
         static const wchar_t* const widgetNames[] = { Tr(L"快速访问"), Tr(L"驱动器"), Tr(L"网络位置"), Tr(L"最近使用的文件") };
@@ -745,8 +758,10 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
         p.rows.push_back(header(Tr(L"双面板模式")));
         p.rows.push_back(toggle(Tr(L"以双窗格模式打开标签页"), L"", [this] { return m_settings.dualPaneNewTab; },
             [this, changed](bool on) { m_settings.dualPaneNewTab = on; changed(); }));
+        p.rows.back().icon = Glyph::PaneOpen;
         p.rows.push_back(choice(Tr(L"默认双面板分隔方向"), L"", { Tr(L"垂直"), Tr(L"水平") }, [this] { return m_settings.paneHorizontal ? 1 : 0; },
             [this, changed](int i) { m_settings.paneHorizontal = i == 1; changed(); }));
+        p.rows.back().icon = Glyph::Split;
         // Files' 右键菜单选项 (the ones FastFiles' menus have; no alternate data streams, flatten or shell extension submenu)
         p.rows.push_back(header(Tr(L"右键菜单选项")));
         // MenuOptions::Compress (显示压缩选项) removed at the user's request: FastFiles has no built-in compress /
@@ -768,11 +783,16 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
             p.rows.push_back(toggle(label, L"", [this, key] { return !m_settings.Has(m_settings.menuHidden, key); },
                 [this, key, changed](bool on) { AppSettings::Toggle(m_settings.menuHidden, key, !on); changed(); }));
         }
-        // Files' GeneralPage "翻页": SelectedTabScrollDirectionIndex (0 = default, 1 = ReverseTabScrollDirection)
+        // Files' GeneralPage "翻页": EnableSmoothScrolling (default on), SelectedTabScrollDirectionIndex (0 = default,
+        // 1 = ReverseTabScrollDirection)
         p.rows.push_back(header(Tr(L"翻页")));
+        p.rows.push_back(toggle(Tr(L"启用平滑翻页"), L"", [this] { return m_settings.smoothScroll; },
+            [this, changed](bool on) { m_settings.smoothScroll = on; changed(); }));
+        p.rows.back().icon = Glyph::SmoothScroll;
         p.rows.push_back(choice(Tr(L"反转标签页滚轮切换方向"), L"", { Tr(L"向下滚动切换至左侧标签页"), Tr(L"向下滚动切换至右侧标签页") },
             [this] { return m_settings.reverseTabWheel ? 1 : 0; },
             [this, changed](int i) { m_settings.reverseTabWheel = i == 1; changed(); }));
+        p.rows.back().icon = Glyph::WheelTabs;
         pages.push_back(std::move(p));
     }
     // 外观
@@ -950,6 +970,7 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
                 return 0;
             },
             [this](int i) { if (i >= 0 && i < static_cast<int>(ARRAYSIZE(kChoices))) SetDefaultLayout(static_cast<int>(kChoices[i])); }));
+        p.rows.back().icon = Glyph::LayoutType;
         p.rows.push_back(toggle(Tr(L"所有文件夹使用同一布局"), Tr(L"开启后，在任何文件夹里更改布局都会成为新的默认布局，自适应布局不可用。"),
             [this] { return m_settings.syncLayout; }, [this, owner, changed](bool on)
             {
@@ -970,6 +991,7 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
                 }
                 changed();
             }));
+        p.rows.back().icon = Glyph::SyncLayout;
         p.rows.push_back(toggle(Tr(L"项目复选框"), L"", [this] { return m_prefs.checkboxes; }, [this](bool) { ToggleCheckboxes(); }));
         p.rows.push_back(toggle(Tr(L"显示列分隔线"), Tr(L"在详细信息视图的各列之间显示竖线。"), [this] { return m_settings.columnLines; },
             [this, changed](bool on) { m_settings.columnLines = on; changed(); }));
@@ -1062,20 +1084,27 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
         p.rows.push_back(choice(Tr(L"删除项目时显示确认对话框"), L"", { Tr(L"始终"), Tr(L"仅在永久删除时"), Tr(L"从不") },
             [this] { return static_cast<int>(m_settings.deleteConfirm); },
             [this, changed](int i) { m_settings.deleteConfirm = static_cast<AppSettings::DeleteConfirm>(std::clamp(i, 0, 2)); changed(); }));
+        p.rows.back().icon = Glyph::ConfirmDelete;
         p.rows.push_back(toggle(Tr(L"双击空白处以转到上级目录"), L"", [this] { return m_settings.doubleClickUp; },
             [this, changed](bool on) { m_settings.doubleClickUp = on; changed(); }));
+        p.rows.back().icon = Glyph::GoUp;
         p.rows.push_back(toggle(Tr(L"向上导航时滚动至上一目录"), L"", [this] { return m_settings.selectPrevious; },
             [this, changed](bool on) { m_settings.selectPrevious = on; changed(); }));
+        p.rows.back().icon = Glyph::WheelTabs;
         // Files' SelectFilesOnHover: the item under the mouse for a second is selected (off by default)
         p.rows.push_back(toggle(Tr(L"鼠标悬停在项目上时自动选择"), L"", [this] { return m_settings.hoverSelect; },
             [this, changed](bool on) { m_settings.hoverSelect = on; changed(); }));
+        p.rows.back().icon = Glyph::HoverSelect;
         p.rows.push_back(header(Tr(L"与资源管理器共用"), Tr(L"下面这些是 Windows 的设置，和资源管理器“文件夹选项”是同一份。")));
         p.rows.push_back(toggle(Tr(L"显示文件扩展名"), L"", [] { return ShellFlag(SSF_SHOWEXTENSIONS); },
             [this](bool on) { if (on != ShellFlag(SSF_SHOWEXTENSIONS)) ToggleExtensions(); }));
+        p.rows.back().icon = Glyph::Extensions;
         p.rows.push_back(toggle(Tr(L"显示缩略图"), Tr(L"关闭后只显示图标，图片很多的文件夹打开更快。"), [] { return !ShellFlag(SSF_ICONSONLY); },
             [this](bool on) { SetShellFlag(SSF_ICONSONLY, !on); }));
+        p.rows.back().icon = Glyph::Picture;
         p.rows.push_back(toggle(Tr(L"单击打开项目"), Tr(L"单击打开项目，鼠标指向时选中。"), [] { return !ShellFlag(SSF_DOUBLECLICKINWEBVIEW); },
             [this](bool on) { SetShellFlag(SSF_DOUBLECLICKINWEBVIEW, !on); }));
+        p.rows.back().icon = Glyph::SingleClick;
         p.rows.push_back(header(Tr(L"搜索")));
         p.rows.push_back(choice(Tr(L"搜索框使用"), Tr(L"FastFiles 搜索：按文件名查找当前文件夹及其子文件夹，不依赖索引；用空格分开多个词，* 和 ? 作为通配符。\n") +
                                               std::wstring(Tr(L"Windows 搜索：使用系统索引，可以搜索文件内容。")),
@@ -1086,14 +1115,16 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
         p.rows.push_back(choice(Tr(L"大小格式"), Tr(L"用于详细信息窗格、状态栏、主页和状态中心；文件列表的“大小”列由 Windows 显示。"),
             { Tr(L"二进制"), Tr(L"十进制") }, [this] { return m_settings.sizeDecimal ? 1 : 0; },
             [this, changed](int i) { m_settings.sizeDecimal = i == 1; changed(); }));
+        p.rows.back().icon = Glyph::SizeFormat;
         p.rows.push_back(header(Tr(L"文件夹大小")));
         p.rows.push_back(toggle(Tr(L"计算选中文件夹的大小"), Tr(L"选中一个文件夹时，在状态栏和详细信息窗格中显示它的总大小。"),
             [this] { return m_settings.folderSizes; }, [this, changed](bool on) { m_settings.folderSizes = on; changed(); }));
+        p.rows.back().icon = Glyph::FolderSize;
         pages.push_back(std::move(p));
     }
     // 快捷键
     {
-        SettingsPage p{ Glyph::Keyboard, Tr(L"快捷键"), {} };
+        SettingsPage p{ Glyph::Keyboard, Tr(L"操作"), {} }; // Files' Strings.Actions (ActionsPage)
         p.rows.push_back(button(Tr(L"恢复全部默认快捷键"),
             Tr(L"点击快捷键录制新的组合键，点击 ✕ 取消分配。组合键需要包含 Ctrl 或 Alt（F3–F12 可以单独使用）。"), Tr(L"恢复默认"), [this, owner]
         {
@@ -1127,7 +1158,7 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
     // (No 开发工具 page: the user asked for it to go. The Git branch chip and Ctrl+` terminal stay.)
     // 高级
     {
-        SettingsPage p{ Glyph::Repair, Tr(L"高级"), {} };
+        SettingsPage p{ Glyph::Repair, Tr(L"高级选项"), {} }; // Files' Strings.Advanced
         p.rows.push_back(header(Tr(L"设置文件")));
         p.rows.push_back(button(Tr(L"导出设置"), Tr(L"保存为文本文件，可以在其他电脑上导入。"), Tr(L"导出…"), [this, owner]
         {
@@ -1136,6 +1167,7 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
             if (!path.empty())
                 ContentDialog::Notice(owner, &m_theme, L"FastFiles", ExportSettings(path) ? Tr(L"设置已导出。") : Tr(L"导出失败。"));
         }));
+        p.rows.back().icon = Glyph::ExportSettings;
         p.rows.push_back(button(Tr(L"导入设置"), Tr(L"用文件中的设置替换当前设置。"), Tr(L"导入…"), [this, owner]
         {
             const std::wstring path = PickFile(owner, m_theme, false, Tr(L"导入 FastFiles 设置"));
@@ -1156,11 +1188,13 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
             // Files shows nothing on import success either; FastFiles keeps its own notice with the count.
             ContentDialog::Notice(owner, &m_theme, L"FastFiles", Tr(L"已导入 ") + std::to_wstring(count) + Tr(L" 项设置。"));
         }));
+        p.rows.back().icon = Glyph::ImportSettings;
         p.rows.push_back(button(Tr(L"用记事本编辑设置文件"), Tr(L"编辑完成后点击“重新加载设置文件”。"), Tr(L"打开"), []
         {
             SaveSettings(LoadSettings()); // make sure the file exists
             ShellExecuteW(nullptr, nullptr, L"notepad.exe", (L"\"" + SettingsPath() + L"\"").c_str(), nullptr, SW_SHOWNORMAL);
         }));
+        p.rows.back().icon = Glyph::EditFile;
         p.rows.push_back(button(Tr(L"重新加载设置文件"), L"", Tr(L"重新加载"), [this]
         {
             m_settings = LoadSettings();
@@ -1199,9 +1233,11 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
                     SetAutoStart(false); // starting hidden with no tray icon would leave no way back in
                 changed();
             }));
+        p.rows.back().icon = Glyph::Background;
         // Files' ShowSystemTrayIcon (on): the icon while FastFiles runs; it stays while the window is in the background
         p.rows.push_back(toggle(Tr(L"在系统托盘中显示 FastFiles 图标"), L"", [this] { return m_settings.trayIcon; },
             [this, changed](bool on) { m_settings.trayIcon = on; changed(); }));
+        p.rows.back().icon = Glyph::Tray;
         p.rows.push_back(toggle(Tr(L"开机时启动"), Tr(L"登录 Windows 后在后台启动，同时开启“关闭窗口后继续在后台运行”。"),
             [] { return AutoStartEnabled(); }, [this, owner, changed](bool on)
             {
@@ -1216,6 +1252,7 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
                     m_settings.background = true;
                 changed();
             }));
+        p.rows.back().icon = Glyph::Startup;
         // Files: 将 Files 设为默认文件管理器 (reads the registry, so the toggle shows what is actually in effect)
         p.rows.push_back(toggle(Tr(L"将 FastFiles 设为默认文件管理器"), Tr(L"此选项会修改系统注册表，并可能对你的设备产生意想不到的副作用。继续即代表您自行承担风险。"),
             [] { return DefaultFileManagerEnabled(); }, [this, owner](bool on)
@@ -1224,6 +1261,7 @@ std::vector<SettingsPage> MainWindow::BuildSettingsPages()
                 if (!SetDefaultFileManager(on))
                     ContentDialog::Notice(owner, &m_theme, L"FastFiles", Tr(L"修改注册表失败。"));
             }));
+        p.rows.back().icon = Glyph::DefaultApp;
         pages.push_back(std::move(p));
     }
     // 关于

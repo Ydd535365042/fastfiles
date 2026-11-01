@@ -283,7 +283,7 @@ void MainWindow::ToggleInfoPane(int page)
     else
     {
         KillTimer(m_hwnd, kInfoTimer);
-        m_info->ShowMany(0, L""); // drops the current item and unloads any preview handler
+        m_info->ShowMany(); // drops the current item and unloads any preview handler
     }
     Layout();
 }
@@ -310,9 +310,7 @@ void MainWindow::UpdateInfoPane()
     m_infoKey = key;
     if (selected > 1)
     {
-        ULONGLONG bytes = 0;
-        const bool sized = tab->SelectionSize(bytes);
-        m_info->ShowMany(selected, sized ? Format::Size(bytes) : L"");
+        m_info->ShowMany();
         UpdateInfoTags(nullptr, false);
         return;
     }

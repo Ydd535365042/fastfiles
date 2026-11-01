@@ -1,4 +1,8 @@
 [af]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	Geen voorskou beskikbaar nie
 \n解压缩大小 	 Ongekompakteerde grootte 
  个项目	 items
 Git 错误	Git error
@@ -343,6 +347,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	Is jy seker jy wil al hierdie items permanent skrap?
 确定要还原回收站中的所有项目吗？	Are you sure you want to restore all items in the recycle bin?
+禁用	Disable
 移除	Verwyder
 类型	Item soort kolom
 粉鸢尾花色	Iris Pastel
@@ -421,11 +426,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	Skywe
 驱动文件	Driver files
+高级选项	Gevorderde
 鸢红色	Mod Red
 默认	Verstek
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Select files and folders when hovering over them
 [ar]
+启用平滑翻页	تمكين التمرير السلس
+没有包含 {0} 的命令	لا توجد أوامر تحتوي على {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	لا توجد مواقع شبكة. إذا كنت لا تستخدم مواقع الشبكة، يمكنك تعطيل القطعة.
+没有预览	المعاينة غير متوفرة
 \n解压缩大小 	 الحجم الغير مضغوط 
  个项目	 الأصناف
 Git 错误	خطأ في Git
@@ -770,6 +780,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	هل أنت متأكد من أنك تريد حذف فرع "{0}" بشكل دائم؟
 确定要永久删除所有项目吗？	هل انت متاكد من القيام بحذف جميع الملفات المختارة
 确定要还原回收站中的所有项目吗？	هل أنت متأكد من أنك تريد استعادة جميع العناصر الموجودة في سلة إعادة التدوير؟
+禁用	تعطيل
 移除	‏‏إزالة
 类型	عمود نوع العنصر
 粉鸢尾花色	باستيل إيريس
@@ -848,11 +859,16 @@ PowerShell 文件	PowerShell files
 风暴	عاصفة
 驱动器	محركات الأقراص:
 驱动文件	Driver files
+高级选项	متقدم
 鸢红色	أحمر معدل
 默认	افتراضي
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	حدد الملفات والمجلدات عند التنقل فوقها
 [be-BY]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	No preview available
 \n解压缩大小 	 Uncompressed size 
  个项目	 элемент(аў)
 Git 错误	Git error
@@ -1197,6 +1213,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	Вы ўпэўненыя, што хочаце назаўсёды выдаліць гэтыя элементы?
 确定要还原回收站中的所有项目吗？	Are you sure you want to restore all items in the recycle bin?
+禁用	Disable
 移除	Выдаліць
 类型	Item type column
 粉鸢尾花色	Iris Pastel
@@ -1275,11 +1292,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	Дыскі
 驱动文件	Driver files
+高级选项	Пашыраныя налады
 鸢红色	Mod Red
 默认	Звычайныя
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Select files and folders when hovering over them
 [bg]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	Няма налична визуализация
 \n解压缩大小 	 Некомпресиран размер 
  个项目	 елементи
 Git 错误	Грешка с Git
@@ -1624,6 +1646,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	Наистина ли искате да изтриете за постоянно всички тези елементи?
 确定要还原回收站中的所有项目吗？	Наистина ли искате да възстановите всички елементи от кошчето?
+禁用	Disable
 移除	Премахни
 类型	Колона с типа на елемента
 粉鸢尾花色	Пастелно ирисово
@@ -1702,11 +1725,16 @@ PowerShell 文件	PowerShell files
 风暴	Буря
 驱动器	Дискови устройства
 驱动文件	Driver files
+高级选项	Разширени
 鸢红色	Тъмночервено
 默认	По подразбиране
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Избор на файлове и папки при показалец на мишката над тях
 [ca]
+启用平滑翻页	Activa el desplaçament suau
+没有包含 {0} 的命令	No hi ha cap ordre que contingui {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	No hi ha ubicacions de xarxa. Si no utilitzeu ubicacions de xarxa, podeu desactivar el giny.
+没有预览	Cap visualització prèvia disponible
 \n解压缩大小 	 Mida sense comprimir 
  个项目	 elements
 Git 错误	Error del Git
@@ -2051,6 +2079,7 @@ PowerShell 文件	Fitxers de PowerShell
 确定要永久删除分支 "{0}" 吗?	Esteu segur que voleu suprimir permanentment la branca "{0}"?
 确定要永久删除所有项目吗？	Esteu segur que voleu suprimir tots aquests elements de manera permanent?
 确定要还原回收站中的所有项目吗？	Esteu segur que voleu restaurar tots els elements de la paperera de reciclatge?
+禁用	Deshabilita
 移除	Suprimeix
 类型	Columna del tipus d'element
 粉鸢尾花色	Iris pastel
@@ -2129,11 +2158,16 @@ PowerShell 文件	Fitxers de PowerShell
 风暴	Tempesta
 驱动器	Unitats
 驱动文件	Fitxers de controladors
+高级选项	Avançat
 鸢红色	Vermell modern
 默认	Per defecte
 默认双面板分隔方向	Direcció per defecte de divisió del panell doble
 鼠标悬停在项目上时自动选择	Selecciona fitxers i carpetes quan passeu el cursor per sobre d'ells
 [cs-CZ]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	Nebyly nalezeny žádné příkazy obsahující {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Neexistují žádná síťová umístění. Pokud síťová umístění nepoužíváte, můžete widget vypnout.
+没有预览	Není dostupný žádný náhled
 \n解压缩大小 	 Nekomprimovaná velikost 
  个项目	 položky
 Git 错误	Chyba Gitu
@@ -2478,6 +2512,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Jste si jisti, že chcete navždy smazat větev "{0}"?
 确定要永久删除所有项目吗？	Opravdu chcete trvale odstranit všechny tyto položky?
 确定要还原回收站中的所有项目吗？	Opravdu chcete obnovit všechny položky v koši?
+禁用	Zakázat
 移除	Odstranit
 类型	Sloupec typu položky
 粉鸢尾花色	Pastelová Iris
@@ -2556,11 +2591,16 @@ PowerShell 文件	PowerShell files
 风暴	Bouře
 驱动器	Zařízení a jednotky
 驱动文件	Driver files
+高级选项	Pokročilé
 鸢红色	Tmavě červená
 默认	Výchozí
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Vyberte soubory a složky při najetí na ně
 [da]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	Der er ingen kommandoer indeholdende {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Der er ingen netværkslokationer. Bruger man ikke netværkslokationer, kan widget'en deaktiveres.
+没有预览	Ingen forhåndsvisning tilgængelig
 \n解压缩大小 	 Ukomprimeret størrelse 
  个项目	 emner
 Git 错误	Git-fejl
@@ -2905,6 +2945,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Sikker på, at grenen "{0}" skal slettes permanent?
 确定要永久删除所有项目吗？	Sikker på, at alle disse emner skal slettes permanent?
 确定要还原回收站中的所有项目吗？	Sikker på, at alle emner i papirkurven skal gendannes?
+禁用	Deaktivér
 移除	Fjern
 类型	Emnetypekolonne
 粉鸢尾花色	Iris pastel
@@ -2983,11 +3024,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	Drev
 驱动文件	Driver files
+高级选项	Avanceret
 鸢红色	Mellemrød
 默认	Standard
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Vælg filer og mapper, når der svæves over dem
 [de-DE]
+启用平滑翻页	Sanftes Scrollen aktivieren
+没有包含 {0} 的命令	Es gibt keine Befehle, die {0} enthalten
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Es gibt keine Netzwerkstandorte. Wenn du keine Netzwerkstandorte verwendest, kannst du das Widget deaktivieren.
+没有预览	Keine Vorschau verfügbar
 \n解压缩大小 	 Unkomprimierte Größe 
  个项目	 Elemente
 Git 错误	Git-Fehler
@@ -3332,6 +3378,7 @@ PowerShell 文件	PowerShell-Dateien
 确定要永久删除分支 "{0}" 吗?	Bist du sicher, dass du den Branch "{0}" unwiderruflich löschen willst?
 确定要永久删除所有项目吗？	Bist du sicher, dass du all diese Elemente unwiderruflich löschen möchtest?
 确定要还原回收站中的所有项目吗？	Bist du sicher, dass du alle Elemente im Papierkorb wiederherstellen willst?
+禁用	Deaktivieren
 移除	Entfernen
 类型	Dateityp
 粉鸢尾花色	Iris Pastell
@@ -3410,11 +3457,16 @@ PowerShell 文件	PowerShell-Dateien
 风暴	Sturm
 驱动器	Laufwerke
 驱动文件	Treiberdateien
+高级选项	Erweitert
 鸢红色	Mod Red
 默认	Standard
 默认双面板分隔方向	Standard-Richtung der geteilten Ansicht
 鼠标悬停在项目上时自动选择	Dateien und Ordner beim Überfahren auswählen
 [el]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Δεν υπάρχουν τοποθεσίες δικτύου. Εάν δεν χρησιμοποιείτε τοποθεσίες δικτύου, μπορείτε να απενεργοποιήσετε το widget.
+没有预览	Δεν υπάρχει διαθέσιμη προεπισκόπηση
 \n解压缩大小 	 Μη συμπιεσμένο μέγεθος 
  个项目	 στοιχεία
 Git 错误	Σφάλμα Git
@@ -3759,6 +3811,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Σίγουρα θέλετε να διαγράψετε οριστικά τη διακλάδωση «{0}»;
 确定要永久删除所有项目吗？	Είστε σίγουροι ότι θέλετε να διαγράψετε οριστικά όλα αυτά τα στοιχεία;
 确定要还原回收站中的所有项目吗？	Θέλετε πράγματι να επαναφέρετε όλα τα στοιχεία από τον κάδο ανακύκλωσης;
+禁用	Απενεργοποίηση
 移除	Αφαίρεση
 类型	Στήλη τύπου στοιχείου
 粉鸢尾花色	Παστέλ Ίριδας
@@ -3837,11 +3890,16 @@ PowerShell 文件	PowerShell files
 风暴	Θύελλα
 驱动器	Μονάδες Δίσκου
 驱动文件	Driver files
+高级选项	Για προχωρημένους
 鸢红色	Μόντε Κόκκινο
 默认	Προεπιλογή
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Να επιλέγονται τα αρχεία όταν το ποντίκι είναι πάνω τους
 [en-GB]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	No preview available
 \n解压缩大小 	 Uncompressed size 
  个项目	 items
 Git 错误	Git error
@@ -4186,6 +4244,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	Are you sure you want to permanently delete all these items?
 确定要还原回收站中的所有项目吗？	Are you sure you want to restore all items in the recycle bin?
+禁用	Disable
 移除	Remove
 类型	Item type column
 粉鸢尾花色	Iris Pastel
@@ -4264,11 +4323,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	Drives
 驱动文件	Driver files
+高级选项	Advanced
 鸢红色	Mod Red
 默认	Default
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Select files and folders when hovering over them
 [en-US]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	No preview available
 \n上次打开：	\nLast opened:
 \n找不到此位置	\nThis location can't be found
 \n解压缩大小 	 Uncompressed size 
@@ -4876,6 +4940,7 @@ Windows 搜索：使用系统索引，可以搜索文件内容。	Windows Search
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	Are you sure you want to permanently delete all these items?
 确定要还原回收站中的所有项目吗？	Are you sure you want to restore all items in the recycle bin?
+禁用	Disable
 移到这里	Move here
 移动到 %1	Move to %1
 移除	Remove
@@ -4997,6 +5062,7 @@ Windows 搜索：使用系统索引，可以搜索文件内容。	Windows Search
 驱动器	Drives
 驱动文件	Driver files
 高级	Advanced
+高级选项	Advanced
 鸢红色	Mod Red
 默认	Default
 默认双面板分隔方向	Default dual pane split direction
@@ -5011,6 +5077,10 @@ Windows 搜索：使用系统索引，可以搜索文件内容。	Windows Search
 ，共 	, total 
 ，查看了 	, checked 
 [es-419]
+启用平滑翻页	Activar deslizamiento suave
+没有包含 {0} 的命令	No hay comandos que contengan {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	No hay ubicaciones de red. Si no utiliza ubicaciones de red, puede desactivar el widget.
+没有预览	No hay vista previa disponible
 \n解压缩大小 	 Tamaño sin comprimir 
  个项目	 elementos
 Git 错误	Error de Git
@@ -5355,6 +5425,7 @@ PowerShell 文件	Archivos PowerShell
 确定要永久删除分支 "{0}" 吗?	¿Está seguro de que desea eliminar permanentemente la rama "{0}"?
 确定要永久删除所有项目吗？	¿Está seguro que desea eliminar todos estos elementos?
 确定要还原回收站中的所有项目吗？	¿Está seguro que desea restaurar todos los elementos de la papelera de reciclaje?
+禁用	Desactivar
 移除	Quitar
 类型	Tipo
 粉鸢尾花色	Iris pastel
@@ -5433,11 +5504,16 @@ PowerShell 文件	Archivos PowerShell
 风暴	Tormenta
 驱动器	Dispositivos y unidades
 驱动文件	Archivos de controladores
+高级选项	Avanzado
 鸢红色	Rojo moderno
 默认	Predeterminado
 默认双面板分隔方向	Dirección predeterminada de división del panel dual
 鼠标悬停在项目上时自动选择	Seleccionar archivos y carpetas al pasar el cursor sobre ellos
 [es-ES]
+启用平滑翻页	Activar desplazamiento suave
+没有包含 {0} 的命令	No hay comandos que contengan {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	No hay ubicaciones de red. Si no utiliza ubicaciones de red, puede desactivar el widget.
+没有预览	No hay vista previa disponible
 \n解压缩大小 	 Tamaño sin comprimir 
  个项目	 elementos
 Git 错误	Error de Git
@@ -5782,6 +5858,7 @@ PowerShell 文件	Archivos PowerShell
 确定要永久删除分支 "{0}" 吗?	¿Está seguro de que desea eliminar permanentemente la rama "{0}"?
 确定要永久删除所有项目吗？	¿Está seguro de que desea eliminar permanentemente estos elementos?
 确定要还原回收站中的所有项目吗？	¿Está seguro de que desea restaurar todos los elementos de la papelera de reciclaje?
+禁用	Desactivar
 移除	Quitar
 类型	Columna de tipo de elemento
 粉鸢尾花色	Iris pastel
@@ -5860,11 +5937,16 @@ PowerShell 文件	Archivos PowerShell
 风暴	Tormenta
 驱动器	Unidades de disco
 驱动文件	Archivos de controladores
+高级选项	Avanzado
 鸢红色	Rojo moderno
 默认	Predeterminado
 默认双面板分隔方向	Dirección predeterminada de división del panel doble
 鼠标悬停在项目上时自动选择	Seleccionar archivos y carpetas al colocar el cursor encima de ellos
 [fa-IR]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	پیش نمایشی در دسترس نیست
 \n解压缩大小 	 اندازه فشرده نشده 
  个项目	 آیتم‌ها
 Git 错误	خطا Git
@@ -6209,6 +6291,7 @@ PowerShell 文件	فایل‌های پاورشل
 确定要永久删除分支 "{0}" 吗?	آیا مطمئن هستید که می خواهید برای همیشه شاخه «{0}» را حذف کنید؟
 确定要永久删除所有项目吗？	آیا مطمئن هستید که می خواهید برای همیشه همه این آیتم ها را حذف کنید؟
 确定要还原回收站中的所有项目吗？	آیا مطمئن هستید که می خواهید همه موارد موجود در سطل بازیافت را بازیابی کنید؟
+禁用	Disable
 移除	پاک کردن
 类型	ستون نوع آیتم
 粉鸢尾花色	پاستل سوسنی
@@ -6287,11 +6370,16 @@ PowerShell 文件	فایل‌های پاورشل
 风暴	طوفان
 驱动器	درایوها
 驱动文件	فایل‌های درایور
+高级选项	پیشرفته
 鸢红色	قرمز مدرن
 默认	پیشفرض
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	فایل‌ها و پوشه‌ها را هنگام قرار دادن ماوس روی آنها انتخاب کن
 [fi-FI]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Verkkosijainteja ei ole. Jos et käytä verkkosijainteja, voit poistaa widgetin käytöstä.
+没有预览	Esikatselua ei ole saatavilla
 \n解压缩大小 	 Pakkaamaton koko 
  个项目	 kohdetta
 Git 错误	Git-virhe
@@ -6636,6 +6724,7 @@ PowerShell 文件	PowerShell-tiedostot
 确定要永久删除分支 "{0}" 吗?	Haluatko varmasti poistaa pysyvästi haaran "{0}"?
 确定要永久删除所有项目吗？	Haluatko varmasti poistaa kaikki nämä kohteet pysyvästi?
 确定要还原回收站中的所有项目吗？	Haluatko varmasti palauttaa kaikki roskakorin kohteet?
+禁用	Poista Käytöstä
 移除	Poista
 类型	Kohteen tyyppi -sarake
 粉鸢尾花色	Iiris-pastelli
@@ -6714,11 +6803,16 @@ PowerShell 文件	PowerShell-tiedostot
 风暴	Myrsky
 驱动器	Asemat
 驱动文件	Ajuritiedostot
+高级选项	Lisäasetukset
 鸢红色	Moderni punainen
 默认	Oletus
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Valitse tiedostot ja kansiot viemällä hiiren osoitin niiden päälle
 [fil-PH]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	Walang available na preview
 \n解压缩大小 	 Uncompressed na laki 
  个项目	 mga item
 Git 错误	Git error
@@ -7061,6 +7155,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	Sigurado ka bang buburahin na ang lahat ng mga item na ito?
 确定要还原回收站中的所有项目吗？	Sigurado ka bang gusto mong bawiin muli ang lahat ng mga items sa recycle bin?
+禁用	Disable
 移除	Tanggalin
 类型	Hanay ng uri ng item
 粉鸢尾花色	Iris Pastel
@@ -7139,11 +7234,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	Mga Drive
 驱动文件	Driver files
+高级选项	Pinahusay
 鸢红色	Mod Red
 默认	Default
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Piliin and mga files at folders kapag nadadaanan ng mouse
 [fr-FR]
+启用平滑翻页	Activer le défilement fluide
+没有包含 {0} 的命令	Il n'y a aucune commande contenant {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Il n'y a pas d'emplacement réseau. Si vous n'en utilisez pas, vous pouvez désactiver le widget.
+没有预览	Pas d'aperçu disponible
 \n解压缩大小 	 Taille décompressée 
  个项目	 éléments
 Git 错误	Erreur Git
@@ -7488,6 +7588,7 @@ PowerShell 文件	Fichiers PowerShell
 确定要永久删除分支 "{0}" 吗?	Êtes-vous sûr de vouloir supprimer définitivement la branche {0} ?
 确定要永久删除所有项目吗？	Êtes-vous sûr de vouloir supprimer définitivement tous les éléments ?
 确定要还原回收站中的所有项目吗？	Êtes-vous sûr de vouloir restaurer tous les éléments de la corbeille ?
+禁用	Désactiver
 移除	Supprimer
 类型	Type
 粉鸢尾花色	Pastel iris
@@ -7566,11 +7667,16 @@ PowerShell 文件	Fichiers PowerShell
 风暴	Orage
 驱动器	Lecteurs
 驱动文件	Fichiers de pilote
+高级选项	Avancé
 鸢红色	Rouge modéré
 默认	Par défaut
 默认双面板分隔方向	Direction par défaut de la division en double panneau
 鼠标悬停在项目上时自动选择	Sélectionner les fichiers et dossiers lorsqu'ils sont survolés
 [he-IL]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	אין תצוגה מקדימה זמינה
 \n解压缩大小 	 Uncompressed size 
  个项目	 פריטים
 Git 错误	שגיאת Git
@@ -7915,6 +8021,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	האם אתם בטוחים שאתם רוצים למחוק את הפריטים האלו לצמיתות?
 确定要还原回收站中的所有项目吗？	Are you sure you want to restore all items in the recycle bin?
+禁用	Disable
 移除	הסר
 类型	עמודת סוג פריט
 粉鸢尾花色	איריס פסטל
@@ -7993,11 +8100,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	כוננים
 驱动文件	Driver files
+高级选项	הגדרות מתקדמות
 鸢红色	Mod Red
 默认	ברירת מחדל
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Select files and folders when hovering over them
 [hi-IN]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	कोई पूर्वावलोकन उपलब्ध नहीं
 \n解压缩大小 	 Uncompressed size 
  个项目	 वस्तुओं
 Git 错误	Git error
@@ -8342,6 +8454,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	क्या आप सुनिश्चित हैं कि आप सभी वस्तुओं को हटाना चाहते हैं?
 确定要还原回收站中的所有项目吗？	Are you sure you want to restore all items in the recycle bin?
+禁用	Disable
 移除	निकालें
 类型	Item type column
 粉鸢尾花色	Iris Pastel
@@ -8420,11 +8533,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	ड्राइव:
 驱动文件	Driver files
+高级选项	उन्नत
 鸢红色	Mod Red
 默认	डिफ़ॉल्ट
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Select files and folders when hovering over them
 [hr-HR]
+启用平滑翻页	Omogući glatko pomicanje
+没有包含 {0} 的命令	Nema naredbi koje sadrže {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Nema mrežnih lokacija. Ako ne koristite mrežne lokacije, možete onemogućiti widget.
+没有预览	Pregled nedostupan
 \n解压缩大小 	 Nekomprimirana veličina 
  个项目	 stavki
 Git 错误	Git pogreška
@@ -8769,6 +8887,7 @@ PowerShell 文件	PowerShell datoteke
 确定要永久删除分支 "{0}" 吗?	Jeste li sigurni da želite trajno izbrisati granu "{0}"?
 确定要永久删除所有项目吗？	Jeste li sigurni da želite trajno izbrisati sve ove stavke?
 确定要还原回收站中的所有项目吗？	Jeste li sigurni da želite vratiti sve stavke iz koša za smeće?
+禁用	Onemogući
 移除	Ukloni
 类型	Stupac vrste stavke
 粉鸢尾花色	Iris pastelna
@@ -8847,11 +8966,16 @@ PowerShell 文件	PowerShell datoteke
 风暴	Olujna siva
 驱动器	Pogoni
 驱动文件	Datoteke upravljačkih programa
+高级选项	Napredno
 鸢红色	Moderna crvena
 默认	Zadano
 默认双面板分隔方向	Zadani smjer podjele panela
 鼠标悬停在项目上时自动选择	Odabir datoteka i mapa prilikom prelaska pokazivača iznad njih
 [hu-HU]
+启用平滑翻页	Finomgörgetés engedélyezése
+没有包含 {0} 的命令	Nincsenek parancsok, amit tartalmazzák: {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Nincsenek hálózati helyek. Ha nem használ hálózati helyeket, letilthatja a widgetet.
+没有预览	Nincs elérhető előnézet
 \n解压缩大小 	 Tömörítetlen méret 
  个项目	 elem
 Git 错误	Git hiba
@@ -9196,6 +9320,7 @@ PowerShell 文件	PowerShell fájlok
 确定要永久删除分支 "{0}" 吗?	Biztos, hogy véglegesen törli a(z) {0} ágat?
 确定要永久删除所有项目吗？	Biztosan véglegesen törölni szeretné ezeket az elemeket?
 确定要还原回收站中的所有项目吗？	Biztosan vissza szeretné állítani a Lomtárban lévő összes elemet?
+禁用	Letiltás
 移除	Törlés
 类型	Elem típusa
 粉鸢尾花色	Írisz pasztell
@@ -9274,11 +9399,16 @@ PowerShell 文件	PowerShell fájlok
 风暴	Vihar
 驱动器	Meghajtók
 驱动文件	Illesztőprogramok
+高级选项	Haladó
 鸢红色	Világos vörös
 默认	Alapértelmezett
 默认双面板分隔方向	Alapértelmezett osztott panel elválasztási irány
 鼠标悬停在项目上时自动选择	Fájlok és mappák kiválasztása kattintás nélkül
 [hy-AM]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	Նախադիտումը հասանելի չէ
 \n解压缩大小 	 Uncompressed size 
  个项目	 տարր
 Git 错误	Git-ի սխալ
@@ -9623,6 +9753,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Իսկապե՞ս ուզում եք ընդմիշտ ջնջել «{0}» մասնաճյուղը:
 确定要永久删除所有项目吗？	Իսկապե՞ս ուզում եք ընդմիշտ ջնջել բոլոր այս տարրերը
 确定要还原回收站中的所有项目吗？	Are you sure you want to restore all items in the recycle bin?
+禁用	Անջատել
 移除	Հեռացնել
 类型	Տարրի տեսակի սյունակ
 粉鸢尾花色	Հիրիկ Կավիճ
@@ -9701,11 +9832,16 @@ PowerShell 文件	PowerShell files
 风暴	Փոթորիկ
 驱动器	Հիշասարքեր
 驱动文件	Driver files
+高级选项	Ընդլայնված
 鸢红色	Մուգ Կարմիր
 默认	Լռելյայն
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Ընտրեք նիշքեր եւ պանակներ, երբ ճախրում եք վրեն
 [id-ID]
+启用平滑翻页	Aktifkan pengguliran mulus
+没有包含 {0} 的命令	Tidak ada perintah yang berisi {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Tidak ada lokasi jaringan. Jika tidak menggunakan lokasi jaringan, widget bisa dinonaktifkan.
+没有预览	Pratinjau tidak tersedia
 \n解压缩大小 	 Ukuran tidak terkompresi 
  个项目	 item
 Git 错误	Kesalahan pada Git
@@ -10050,6 +10186,7 @@ PowerShell 文件	File PowerShell
 确定要永久删除分支 "{0}" 吗?	Yakin ingin menghapus "{0}" branch ini secara permanen?
 确定要永久删除所有项目吗？	Anda yakin ingin menghapus semua item ini secara permanen?
 确定要还原回收站中的所有项目吗？	Apakah Anda yakin ingin memulihkan semua item di keranjang sampah?
+禁用	Nonaktifkan
 移除	Hapus
 类型	Kolom jenis item
 粉鸢尾花色	Iris Pastel
@@ -10128,11 +10265,16 @@ PowerShell 文件	File PowerShell
 风暴	Badai
 驱动器	Drive
 驱动文件	File driver
+高级选项	Lanjutan
 鸢红色	Merah Mod
 默认	Bawaan
 默认双面板分隔方向	Arah pemisahan panel ganda default
 鼠标悬停在项目上时自动选择	Pilih file dan folder saat mengarahkan kursor ke atasnya
 [it-IT]
+启用平滑翻页	Abilita scorrimento fluido
+没有包含 {0} 的命令	Non ci sono comandi contenenti {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Non ci sono posizioni di rete. Se non si utilizzano posizioni di rete, è possibile disabilitare il widget.
+没有预览	Anteprima non disponibile
 \n解压缩大小 	 Dimensione non compressa 
  个项目	 elementi
 Git 错误	Errore di Git
@@ -10477,6 +10619,7 @@ PowerShell 文件	File PowerShell
 确定要永久删除分支 "{0}" 吗?	Sei sicuro/a di voler eliminare permanentemente il branch "{0}"?
 确定要永久删除所有项目吗？	Sei sicuro di voler cancellare permanentemente questi elementi?
 确定要还原回收站中的所有项目吗？	Vuoi davvero ripristinare tutti i file dal cestino?
+禁用	Disabilita
 移除	Rimuovi
 类型	Tipo elemento
 粉鸢尾花色	Iris Pastello
@@ -10555,11 +10698,16 @@ PowerShell 文件	File PowerShell
 风暴	Tempesta
 驱动器	Dischi
 驱动文件	File driver
+高级选项	Avanzate
 鸢红色	Rosso Moderno
 默认	Predefinito
 默认双面板分隔方向	Direzione predefinita divisione riquadro doppio
 鼠标悬停在项目上时自动选择	Seleziona i file e le cartelle quando si passa con il mouse
 [ja-JP]
+启用平滑翻页	スムーズスクロールを有効にする
+没有包含 {0} 的命令	{0}を含むコマンドは存在しません
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	ネットワークの場所がありません。ネットワークの場所を使用しない場合は、ウィジェットを無効にすることができます。
+没有预览	プレビューを利用できません
 \n解压缩大小 	 圧縮前のサイズ 
  个项目	 項目
 Git 错误	Git エラー
@@ -10897,6 +11045,7 @@ PowerShell 文件	PowerShell ファイル
 确定要永久删除分支 "{0}" 吗?	"{0}" ブランチを完全に削除しますか?
 确定要永久删除所有项目吗？	すべての項目を完全に削除しますか?
 确定要还原回收站中的所有项目吗？	ごみ箱内のすべての項目を復元してもよろしいですか?
+禁用	無効にする
 移除	削除
 类型	種類
 粉鸢尾花色	アイリス パステル
@@ -10975,11 +11124,16 @@ PowerShell 文件	PowerShell ファイル
 风暴	ストーム
 驱动器	ドライブ
 驱动文件	ドライバーファイル
+高级选项	高度な設定
 鸢红色	モダン レッド
 默认	既定
 默认双面板分隔方向	既定のデュアルペインの分割方向
 鼠标悬停在项目上时自动选择	カーソルを合わせたファイルとフォルダーを選択する
 [ka]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	გადახედვა არ არის შესაძლებელი
 \n解压缩大小 	 შეუკუმშავი ზომა 
  个项目	 ნივთი
 Git 错误	Git error
@@ -11324,6 +11478,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	დარწმუნებული ხართ, რომ გსურთ ყველა ამ ნივთის სამუდამოდ წაშლა?
 确定要还原回收站中的所有项目吗？	Are you sure you want to restore all items in the recycle bin?
+禁用	Disable
 移除	წაშლა
 类型	ნივთის ტიპის სვეტი
 粉鸢尾花色	Iris Pastel
@@ -11402,11 +11557,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	დისკები
 驱动文件	Driver files
+高级选项	Advanced
 鸢红色	Mod Red
 默认	ნაგულისხმევი
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Select files and folders when hovering over them
 [km-KH]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	មិនមានការមើលជាមុនទេ
 \n解压缩大小 	 ទំហំមិនទាន់បង្ហាប់ 
  个项目	 ធាតុ
 Git 错误	Git error
@@ -11751,6 +11911,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	តើអ្នកប្រាកដថាចង់លុបធាតុទាំងអស់នេះជាអចិន្ត្រៃយ៍ទេ?
 确定要还原回收站中的所有项目吗？	Are you sure you want to restore all items in the recycle bin?
+禁用	Disable
 移除	ដកចេញ
 类型	ជួរឈរប្រភេទធាតុ
 粉鸢尾花色	Iris Pastel
@@ -11829,11 +11990,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	ដ្រាយ
 驱动文件	Driver files
+高级选项	កម្រិតខ្ពស់
 鸢红色	Mod Red
 默认	បុរេជម្រើស
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Select files and folders when hovering over them
 [ko-KR]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	네트워크 위치가 없습니다. 네트워크 위치를 사용하지 않는다면, 위젯을 비활성화할 수 있습니다.
+没有预览	확인 가능한 미리 보기가 없습니다
 \n解压缩大小 	 압축 해제 후 크기 
  个项目	 항목
 Git 错误	Git 오류
@@ -12178,6 +12344,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	정말로 "{0}" 브랜치를 영구적으로 삭제하시겠습니까?
 确定要永久删除所有项目吗？	모든 항목을 완전히 삭제하시겠습니까?
 确定要还原回收站中的所有项目吗？	정말 모든 항목을 휴지통에서 복원하시겠습니까?
+禁用	비활성화
 移除	삭제
 类型	항목 유형 열
 粉鸢尾花色	파스텔 아이리스
@@ -12256,11 +12423,16 @@ PowerShell 文件	PowerShell files
 风暴	폭풍
 驱动器	드라이브
 驱动文件	Driver files
+高级选项	고급
 鸢红色	모드 레드
 默认	기본 값
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	파일과 폴더에 마우스를 올려 선택하기
 [lt-LT]
+启用平滑翻页	Įgalinkite sklandų slinkimą
+没有包含 {0} 的命令	Nėra komandų su {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Nėra tinklo vietų. Jei nenaudojate tinklo vietų, galite išjungti valdiklį.
+没有预览	Peržiūra nepasiekiama
 \n解压缩大小 	 Nesuspaustas dydis 
  个项目	 daiktų
 Git 错误	â€žGitâ€œ klaida
@@ -12605,6 +12777,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Ar tikrai norite visam laikui ištrinti "{0}" šaką?
 确定要永久删除所有项目吗？	Ar tikrai norite visam laikui ištrinti visus šiuos elementus?
 确定要还原回收站中的所有项目吗？	Ar tikrai norite atkurti visus šiukšliadėžėje esančius elementus?
+禁用	Išjungti
 移除	Pašalinti
 类型	Elemento tipo stulpelis
 粉鸢尾花色	Iris Pastelė
@@ -12683,11 +12856,16 @@ PowerShell 文件	PowerShell files
 风暴	Audra
 驱动器	Pavaros
 驱动文件	Driver files
+高级选项	IÅ¡plÄ—stinÄ—
 鸢红色	Mod Red
 默认	Numatytoji
 默认双面板分隔方向	Numatytoji dviejų langų padalijimo kryptis
 鼠标悬停在项目上时自动选择	Užvesdami pelės žymeklį virš jų pasirinkite failus ir aplankus
 [lv-LV]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	Priekšskatījums nav pieejams
 \n解压缩大小 	 Nesaspiestais izmērs 
  个项目	 vienumi
 Git 错误	Git error
@@ -13032,6 +13210,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	Vai esat pārliecināti, ka vēlaties dzēst visus šos failus?
 确定要还原回收站中的所有项目吗？	Vai tiešām vēlies atjaunot visus vienumus no atkritnes?
+禁用	Disable
 移除	Dzēst
 类型	Vienuma tipa kolonna
 粉鸢尾花色	Iris Pastel
@@ -13110,11 +13289,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	Diski
 驱动文件	Driver files
+高级选项	Papildus
 鸢红色	Mod Red
 默认	Noklusējums
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Atzīmēt failus un direktorijas kad uzvirza peli
 [ms-MY]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	No preview available
 \n解压缩大小 	 Uncompressed size 
  个项目	 item
 Git 错误	Git error
@@ -13459,6 +13643,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	Adakah anda pasti anda ingin memadamkan semua item ini secara kekal?
 确定要还原回收站中的所有项目吗？	Are you sure you want to restore all items in the recycle bin?
+禁用	Disable
 移除	Alih keluar
 类型	Item type column
 粉鸢尾花色	Pastel Iris
@@ -13537,11 +13722,16 @@ PowerShell 文件	PowerShell files
 风暴	Ribut
 驱动器	Pemacu
 驱动文件	Driver files
+高级选项	Lanjutan
 鸢红色	Merah mod
 默认	Lalai
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Select files and folders when hovering over them
 [nb-NO]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Det er ingen nettverkssteder. Hvis du ikke bruker nettverkslokasjoner, kan du deaktivere widgeten.
+没有预览	Forhåndsvisning ikke tilgjengelig
 \n解压缩大小 	 Ukomprimert størrelse 
  个项目	 elementer
 Git 错误	Feil i Git
@@ -13886,6 +14076,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Er du sikker på at du vil slette "{0}" grenen permanent?
 确定要永久删除所有项目吗？	Er du sikker på at du vil slette alle disse elementene permanent?
 确定要还原回收站中的所有项目吗？	Er du sikker på at du vil gjenopprette alle elementene i papirkurven?
+禁用	Deaktiver
 移除	Fjern
 类型	Elementtype-kolonne
 粉鸢尾花色	Iris Pastel
@@ -13964,11 +14155,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	Enheter
 驱动文件	Driver files
+高级选项	Avansert
 鸢红色	Mod Red
 默认	Standard
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Velg filer og mapper ved å holde musepekeren over dem
 [nl-NL]
+启用平滑翻页	Vloeiend scrollen inschakelen
+没有包含 {0} 的命令	Er zijn geen commando's die {0} bevatten
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Er zijn geen netwerklocaties. Als u geen netwerklocaties gebruikt, kunt u de widget uitschakelen.
+没有预览	Geen voorbeeld beschikbaar
 \n解压缩大小 	 Ongecomprimeerde grootte 
  个项目	 items
 Git 错误	Git fout
@@ -14313,6 +14509,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Weet je zeker dat je deze branche "{0}" definitief wilt verwijderen?
 确定要永久删除所有项目吗？	Weet je zeker dat je al deze items permanent verwijderen?
 确定要还原回收站中的所有项目吗？	Weet je zeker dat je alle items uit de prullenbak wilt terugplaatsen?
+禁用	Uitschakelen
 移除	Wissen
 类型	Itemtype kolom
 粉鸢尾花色	Iris Pastel
@@ -14391,11 +14588,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	Stations
 驱动文件	Driver files
+高级选项	Geavanceerd
 鸢红色	Mod Rood
 默认	Standaard
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Selecteer bestanden en mappen wanneer je over hen beweegt
 [pl-PL]
+启用平滑翻页	Włącz płynne przewijanie
+没有包含 {0} 的命令	Nie ma poleceń zawierających {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Brak lokalizacji sieciowych. Jeśli nie używasz lokalizacji sieciowych, możesz wyłączyć widżet.
+没有预览	Podgląd niedostępny
 \n解压缩大小 	 Rozmiar nieskompresowany 
  个项目	 elementy
 Git 错误	Błąd Git
@@ -14740,6 +14942,7 @@ PowerShell 文件	Pliki PowerShell
 确定要永久删除分支 "{0}" 吗?	Czy na pewno chcesz trwale usunąć gałąź "{0}"?
 确定要永久删除所有项目吗？	Czy na pewno chcesz trwale usunąć wszystkie elementy?
 确定要还原回收站中的所有项目吗？	Czy jesteś pewien, że chcesz przywrócić wszystkie rzeczy z kosza?
+禁用	Wyłącz
 移除	Usuń
 类型	Kolumna typu elementu
 粉鸢尾花色	Lawendowy
@@ -14818,11 +15021,16 @@ PowerShell 文件	Pliki PowerShell
 风暴	Sztorm
 驱动器	Dyski
 驱动文件	Pliki sterowników
+高级选项	Zaawansowane
 鸢红色	Lekko czerwony
 默认	Domyślny
 默认双面板分隔方向	Domyślny kierunek podziału paneli podwójnych
 鼠标悬停在项目上时自动选择	Zaznacz pliki i foldery w trakcie trzymania kursora nad nimi
 [pt-BR]
+启用平滑翻页	Ativar rolagem suave
+没有包含 {0} 的命令	Não há comandos contendo {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Não há nenhum local de rede. Se você não usar locais de rede, você pode desativar o widget.
+没有预览	Nenhuma visualização disponível
 \n解压缩大小 	 Tamanho descomprimido 
  个项目	 itens
 Git 错误	Erro do Git
@@ -15167,6 +15375,7 @@ PowerShell 文件	Arquivos do PowerShell
 确定要永久删除分支 "{0}" 吗?	Você tem certeza que quer excluir permanentemente "{0}" a ramificação?
 确定要永久删除所有项目吗？	Você tem certeza de que deseja excluir permanentemente todos esses itens?
 确定要还原回收站中的所有项目吗？	Tem certeza de que deseja restaurar todos os itens da lixeira?
+禁用	Desligado
 移除	Remover
 类型	Coluna de tipo de item
 粉鸢尾花色	Rainbow "Arco-iris" pastel
@@ -15245,11 +15454,16 @@ PowerShell 文件	Arquivos do PowerShell
 风暴	Tempestade
 驱动器	Unidades
 驱动文件	Arquivos de driver
+高级选项	Avançado
 鸢红色	Vermelho modificado
 默认	Padrão
 默认双面板分隔方向	Direção padrão do duplo painel dividido
 鼠标悬停在项目上时自动选择	Selecionar arquivos e pastas ao passar o mouse sobre elas
 [pt-PT]
+启用平滑翻页	Ativar deslocamento suave
+没有包含 {0} 的命令	Não existem comandos que contenham {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Não existem localizações de rede. Se não quiser usar localizações de rede, pode desativar o widget.
+没有预览	Pré-visualização indisponível
 \n解压缩大小 	 Tamanho descomprimido 
  个项目	 itens
 Git 错误	Erro Git
@@ -15594,6 +15808,7 @@ PowerShell 文件	Ficheiros do PowerShell
 确定要永久删除分支 "{0}" 吗?	Tem certeza de que deseja eliminar permanentemente "{0}"?
 确定要永久删除所有项目吗？	Tem a certeza de que pretende eliminar de forma permanente todos estes itens?
 确定要还原回收站中的所有项目吗？	Tem a certeza de que deseja restaurar todos os itens da Reciclagem?
+禁用	Desativar
 移除	Remover
 类型	Tipo
 粉鸢尾花色	Pastel
@@ -15672,11 +15887,16 @@ PowerShell 文件	Ficheiros do PowerShell
 风暴	Tempestade
 驱动器	Unidades
 驱动文件	Ficheiros de controladores
+高级选项	Avançadas
 鸢红色	Vermelho especial
 默认	Predefinição
 默认双面板分隔方向	Direção predefinida da separação de painel duplo
 鼠标悬停在项目上时自动选择	Selecionar ficheiros e pastas ao passar com o rato por cima
 [ro-RO]
+启用平滑翻页	Activare defilare lină
+没有包含 {0} 的命令	Nu există comenzi care să conțină {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Nu există locații în rețea. Dacă nu utilizați locații în rețea, puteți dezactiva widget-ul.
+没有预览	Nicio previzualizare disponibilă
 \n解压缩大小 	 Dimensiune necomprimată 
  个项目	 elemente
 Git 错误	Eroare Git
@@ -16021,6 +16241,7 @@ PowerShell 文件	Fișiere PowerShell
 确定要永久删除分支 "{0}" 吗?	Sigur doriți să ștergeți definitiv ramura „{0}”?
 确定要永久删除所有项目吗？	Sunteți sigur că vreți să ștergeți definitiv toate aceste elemente?
 确定要还原回收站中的所有项目吗？	Sunteți sigur că vreți să restaurați toate elementele din coșul de reciclare?
+禁用	Dezactivare
 移除	Eliminare
 类型	Coloană tip element
 粉鸢尾花色	Iris Pastel
@@ -16099,11 +16320,16 @@ PowerShell 文件	Fișiere PowerShell
 风暴	Furtună
 驱动器	Unități
 驱动文件	Fișiere driver
+高级选项	Complex
 鸢红色	Roșu Strident
 默认	Implicit
 默认双面板分隔方向	Direcția implicită de divizare a panoului dual
 鼠标悬停在项目上时自动选择	Selectați fișiere și foldere când treceți cu mouse-ul peste ele
 [ru-RU]
+启用平滑翻页	Включить плавное пролистывание
+没有包含 {0} 的命令	Нет команд, содержащих {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Нет сетевых местоположений. Если вы не используете сетевые местоположения, вы можете отключить виджет.
+没有预览	Предпросмотр недоступен
 \n解压缩大小 	 Несжатый размер 
  个项目	 элементов
 Git 错误	Ошибка с Git
@@ -16448,6 +16674,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Вы уверены, что хотите навсегда удалить ветку "{0}"?
 确定要永久删除所有项目吗？	Вы уверены, что хотите безвозвратно удалить все элементы?
 确定要还原回收站中的所有项目吗？	Вы уверены, что хотите восстановить все элементы в корзине?
+禁用	Отключено
 移除	Убрать
 类型	Тип
 粉鸢尾花色	Мягкий фиолетовый
@@ -16526,11 +16753,16 @@ PowerShell 文件	PowerShell files
 风暴	Ураган
 驱动器	Диски
 驱动文件	Driver files
+高级选项	Расширенные
 鸢红色	Тёмный красный
 默认	По умолчанию
 默认双面板分隔方向	Направление разделения панелей по умолчанию
 鼠标悬停在项目上时自动选择	Выделение файлов и папок при наведении на них курсора мыши
 [sk-SK]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	Žiaden náhľad k dispozícii
 \n解压缩大小 	 Nekomprimovaná veľkosť 
  个项目	 položiek
 Git 错误	Git chyba
@@ -16875,6 +17107,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	Naozaj chcete tieto položky zmazať natrvalo?
 确定要还原回收站中的所有项目吗？	Ste si istý, že chcete obnoviť všetky položky v koši?
+禁用	Disable
 移除	Vymazať
 类型	Stĺpec typu položky
 粉鸢尾花色	Iris Pastel
@@ -16953,11 +17186,16 @@ PowerShell 文件	PowerShell files
 风暴	Búrková
 驱动器	Disky
 驱动文件	Driver files
+高级选项	Pokročilé
 鸢红色	Mod Red
 默认	Predvolené
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Vybrať súbory a priečinky, keď na ne umiestnite kurzor myši
 [sq-AL]
+启用平滑翻页	Aktivizo lëvizjen e qetë
+没有包含 {0} 的命令	Nuk ka komanda që përmbajnë {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Nuk ka vendndodhje rrjeti. Nëse nuk përdorni vendndodhjet e rrjetit, mund ta çaktivizoni miniaplikacionin.
+没有预览	Nuk ka pamje paraprake
 \n解压缩大小 	 MadhÃ«sia e pakompresuar 
  个项目	 artikuj
 Git 错误	Gabim Git
@@ -17302,6 +17540,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Jeni i sigurt që dëshironi të fshini përgjithmonë degën "{0}"?
 确定要永久删除所有项目吗？	Jeni i sigurt që dëshironi t'i fshini përgjithmonë të gjithë këta artikuj?
 确定要还原回收站中的所有项目吗？	Jeni i sigurt që dëshironi të rivendosni të gjithë artikujt në koshin e riciklimit?
+禁用	Çaktivizo
 移除	Hiq
 类型	Kolona e llojit të artikullit
 粉鸢尾花色	Iris Pastel
@@ -17380,11 +17619,16 @@ PowerShell 文件	PowerShell files
 风暴	Stuhi
 驱动器	Disqet
 驱动文件	Driver files
+高级选项	I avancuar
 鸢红色	Mod Red
 默认	E paracaktuar
 默认双面板分隔方向	Drejtimi i parazgjedhur i ndarjes së panelit të dyfishtë
 鼠标悬停在项目上时自动选择	Zgjidhni skedarët dhe dosjet kur rri pezull mbi to
 [sr-Cyrl]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	Брзи преглед датотеке није доступан
 \n解压缩大小 	 Uncompressed size 
  个项目	 ставке
 Git 错误	Git error
@@ -17729,6 +17973,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	Да ли сте сигурни да желите да трајно обришете све ове ставке?
 确定要还原回收站中的所有项目吗？	Are you sure you want to restore all items in the recycle bin?
+禁用	Disable
 移除	Remove
 类型	Item type column
 粉鸢尾花色	Iris Pastel
@@ -17807,11 +18052,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	Дискови
 驱动文件	Driver files
+高级选项	Напредна подешавања
 鸢红色	Mod Red
 默认	Подразумевана тема
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Селектуј датотеке и фасцикле преласком миша
 [sv-SE]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Det finns inga nätverksplatser. Om du inte använder nätverksplatser kan du inaktivera widgeten.
+没有预览	Ingen förhandsgranskning är tillgänglig
 \n解压缩大小 	 Okomprimerad storlek 
  个项目	 objekt
 Git 错误	Git fel
@@ -18156,6 +18406,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Är du säker på att du vill ta bort "{0}" branchen?
 确定要永久删除所有项目吗？	Vill du radera alla dessa objekt permanent?
 确定要还原回收站中的所有项目吗？	Är du säker på att du vill återställa alla objekt i papperskorgen?
+禁用	Inaktivera
 移除	Ta bort
 类型	Objekttypkolumn
 粉鸢尾花色	Iris pastell
@@ -18234,11 +18485,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	Enheter
 驱动文件	Driver files
+高级选项	Avancerat
 鸢红色	Mod Red
 默认	Standard
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Välj filer och mappar när man hovrar över dem
 [ta]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	No preview available
 \n解压缩大小 	 Uncompressed size 
  个项目	 பொருள்கள்
 Git 错误	Git பிழ
@@ -18583,6 +18839,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	Are you sure you want to permanently delete all these items?
 确定要还原回收站中的所有项目吗？	Are you sure you want to restore all items in the recycle bin?
+禁用	Disable
 移除	Remove
 类型	Item type column
 粉鸢尾花色	Iris Pastel
@@ -18661,11 +18918,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	Drives
 驱动文件	Driver files
+高级选项	மேம்பட்ட
 鸢红色	Mod Red
 默认	Default
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Select files and folders when hovering over them
 [th-TH]
+启用平滑翻页	Enable smooth scrolling
+没有包含 {0} 的命令	There are no commands containing {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	There are no network locations. If you don't use network locations, you can disable the widget.
+没有预览	ไม่มีตัวอย่างให้ดู
 \n解压缩大小 	 ขนาดที่ไม่บีบอัด 
  个项目	 รายการ
 Git 错误	Git error
@@ -19010,6 +19272,7 @@ PowerShell 文件	PowerShell files
 确定要永久删除分支 "{0}" 吗?	Are you sure you want to permanently delete "{0}" branch?
 确定要永久删除所有项目吗？	คุณแน่ใจเหรอว่าคุณต้องการลบรายการเหล่านี้อย่างถาวร?
 确定要还原回收站中的所有项目吗？	Are you sure you want to restore all items in the recycle bin?
+禁用	Disable
 移除	ลบ
 类型	แถวประเภทแฟ้ม
 粉鸢尾花色	Iris Pastel
@@ -19088,11 +19351,16 @@ PowerShell 文件	PowerShell files
 风暴	Storm
 驱动器	ไดร์ฟ
 驱动文件	Driver files
+高级选项	ขั้นสูง
 鸢红色	Mod Red
 默认	ค่าเริ่มต้น
 默认双面板分隔方向	Default dual pane split direction
 鼠标悬停在项目上时自动选择	Select files and folders when hovering over them
 [tr-TR]
+启用平滑翻页	Akıcı kaydırmayı etkinleştirin
+没有包含 {0} 的命令	{0} içeren hiçbir komut yoktur
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Herhangi bir ağ konumu yok. Ağ konumlarını kullanmıyorsanız araç takımını devre dışı bırakabilirsiniz.
+没有预览	Ön izleme yok
 \n解压缩大小 	 Sıkıştırılmamış boyut 
  个项目	 öğe
 Git 错误	Git hatası
@@ -19437,6 +19705,7 @@ PowerShell 文件	PowerShell dosyaları
 确定要永久删除分支 "{0}" 吗?	"{0}" taslağını kalıcı olarak silmek istediğinizden emin misiniz?
 确定要永久删除所有项目吗？	Tüm ögeleri kalıcı olarak silmek istediğinize emin misiniz?
 确定要还原回收站中的所有项目吗？	Geri dönüşüm kutusundaki tüm öğeleri geri yüklemek istediğinizden emin misiniz?
+禁用	Devre dışı bırak
 移除	Kaldır
 类型	Öğe türü sütunu
 粉鸢尾花色	İris Pastel
@@ -19515,11 +19784,16 @@ PowerShell 文件	PowerShell dosyaları
 风暴	Fırtına
 驱动器	Sürücüler
 驱动文件	Sürücü dosyaları
+高级选项	Gelişmiş
 鸢红色	Mod Kırmızı
 默认	Varsayılan
 默认双面板分隔方向	Varsayılan çift bölmeli bölme yönü
 鼠标悬停在项目上时自动选择	Üzerine getirildiğinde dosyaları ve klasörleri seç
 [uk-UA]
+启用平滑翻页	Увімкнути плавне гортання
+没有包含 {0} 的命令	Немає команд, що містять {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Немає жодної мережі. Якщо ви не використовуєте мережеві місцезнаходження, можна вимкнути віджет.
+没有预览	Попередній перегляд недоступний
 \n解压缩大小 	 Нестиснутий розмір 
  个项目	 елементи
 Git 错误	Помилка git
@@ -19864,6 +20138,7 @@ PowerShell 文件	Файли PowerShell
 确定要永久删除分支 "{0}" 吗?	Ви дійсно бажаєте назавжди видалити гілку «{0}»?
 确定要永久删除所有项目吗？	Ви впевнені, що хочете назавжди видалити всі ці елементи?
 确定要还原回收站中的所有项目吗？	Ви впевнені, що хочете відновити всі елементи з кошика?
+禁用	Вимкнено
 移除	Вилучити
 类型	Стовпець типу елемента
 粉鸢尾花色	Пастельно-ірисовий
@@ -19942,11 +20217,16 @@ PowerShell 文件	Файли PowerShell
 风暴	Шторм
 驱动器	Диски
 驱动文件	Файли драйверів
+高级选项	Розширені
 鸢红色	Помірно-червоний
 默认	За замовчуванням
 默认双面板分隔方向	Типовий напрямок розділення на дві панелі
 鼠标悬停在项目上时自动选择	Вибрати файли та папки при наведенні на них
 [vi]
+启用平滑翻页	Làm mịn chuyển động cuộn trang
+没有包含 {0} 的命令	Không có lệnh nào chứa {0}
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	Hiện không có vị trí mạng nào. Bạn có thể tắt tiện ích này nếu không sử dụng tính năng.
+没有预览	Không có bản xem trước
 \n解压缩大小 	 Kích cỡ chưa nén 
  个项目	 mục
 Git 错误	Lỗi Git
@@ -20291,6 +20571,7 @@ PowerShell 文件	Tệp PowerShell
 确定要永久删除分支 "{0}" 吗?	Bạn có chắc chắn muốn xóa vĩnh viễn nhánh "{0}" không?
 确定要永久删除所有项目吗？	Bạn có chắc chắn muốn xóa vĩnh viễn các khoản mục này không?
 确定要还原回收站中的所有项目吗？	Bạn có chắc chắn muốn khôi phục tất cả khoản mục từ thùng rác không?
+禁用	Tắt
 移除	Loại bỏ
 类型	Cột loại khoản mục
 粉鸢尾花色	Tím pastel
@@ -20369,11 +20650,16 @@ PowerShell 文件	Tệp PowerShell
 风暴	Giông bão
 驱动器	Ổ lưu trữ
 驱动文件	Tệp trình điều khiển
+高级选项	Nâng cao
 鸢红色	Đỏ phai
 默认	Mặc định
 默认双面板分隔方向	Hướng chia ngăn mặc định
 鼠标悬停在项目上时自动选择	Chọn tệp và thư mục khi di chuột lên
 [zh-Hant]
+启用平滑翻页	開啟平滑捲動
+没有包含 {0} 的命令	沒有任何包含 {0} 的指令
+没有网络位置。如果你不使用网络位置，可以禁用该小组件。	目前沒有網路位置。如果您不使用網路位置，您可以停用這個小工具。
+没有预览	無法預覽
 \n解压缩大小 	 壓縮前的大小 
  个项目	 個項目
 Git 错误	Git 錯誤
@@ -20695,6 +20981,7 @@ PowerShell 文件	PowerShell 檔案
 确定要永久删除分支 "{0}" 吗?	確定要永久刪除分支 "{0}" 嗎?
 确定要永久删除所有项目吗？	您確定要永久刪除這些檔案？
 确定要还原回收站中的所有项目吗？	確定要將所有項目從資源回收筒還原嗎？
+禁用	停用
 类型	項目類型
 粉鸢尾花色	淡紫羅蘭
 粘贴	貼上
@@ -20769,6 +21056,7 @@ PowerShell 文件	PowerShell 檔案
 风暴	雷暴
 驱动器	磁碟機
 驱动文件	驅動程式
+高级选项	進階設定
 鸢红色	現代紅色
 默认	預設
 默认双面板分隔方向	預設分割面板方式

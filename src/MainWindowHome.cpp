@@ -59,8 +59,8 @@ void MainWindow::RefreshHome()
                 data->quick.push_back(FromEntry(e));
             else if (e.section == Sidebar::SecDrives)
                 data->drives.push_back(FromEntry(e));
-            else if (e.section == Sidebar::SecNetwork)
-                data->network.push_back(FromEntry(e));
+            else if (e.section == Sidebar::SecNetwork && e.parsing.rfind(L"::", 0) != 0)
+                data->network.push_back(FromEntry(e)); // Files' widget: network drives only, not the 网络 folder itself
             // The column view starts at a pinned or cloud folder that contains the folder (Files' ColumnsLayoutPage)
             if ((e.section == Sidebar::SecPinned || e.section == Sidebar::SecCloud) && e.parsing.size() > 2 &&
                 (e.parsing[1] == L':' || e.parsing.rfind(L"\\\\", 0) == 0))
@@ -260,6 +260,9 @@ void MainWindow::OnTabHomeAction(Tab*, HomeAction action, const std::wstring& ke
             m_prefs.homeCollapsed ^= 1u << section;
             ForEachPane([](Tab* tab) { tab->ApplyHome(); });
         }
+        break;
+    case HomeAction::HideSection:
+        HideHomeWidget(section);
         break;
     }
 }

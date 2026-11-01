@@ -282,17 +282,32 @@ bool FileList::BeginRename()
     const Theme& t = *m_theme;
     const Item& item = m_items[m_order[row]];
     const RECT box = NameRect(row);
-    // In the items window (it scrolls away with it: a scroll commits the rename); centered in the grid (TextAlignment Center)
+    // In the items window (it scrolls away with it: a scroll commits the rename); centered in the grid (TextAlignment Center).
+    // WinUI TextBox: DrawItems paints the rounded box around it (TextControlPadding 10,5,6,6), the edit is the text line.
     const DWORD align = m_mode == Mode::Grid ? ES_CENTER : ES_LEFT;
-    m_edit = CreateWindowExW(0, L"EDIT", item.display.c_str(), WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL | align, box.left, box.top,
-        box.right - box.left, box.bottom - box.top, m_list, nullptr, GetModuleHandleW(nullptr), nullptr);
+    int lineH = t.S(20);
+    if (HDC hdc = GetDC(m_list))
+    {
+        HGDIOBJ old = SelectObject(hdc, t.ui);
+        TEXTMETRICW tm{};
+        if (GetTextMetricsW(hdc, &tm))
+            lineH = tm.tmHeight;
+        SelectObject(hdc, old);
+        ReleaseDC(m_list, hdc);
+    }
+    lineH = std::min<int>(lineH, box.bottom - box.top - t.S(4));
+    const int editTop = (box.top + box.bottom - lineH) / 2;
+    m_edit = CreateWindowExW(0, L"EDIT", item.display.c_str(), WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL | align, box.left + t.S(1), editTop,
+        box.right - box.left - t.S(2), lineH, m_list, nullptr, GetModuleHandleW(nullptr), nullptr);
     if (!m_edit)
         return false;
+    m_renameBox = box;
     m_renameFrom = item.name;
     SetWindowSubclass(m_edit, EditProc, 0xFF23, reinterpret_cast<DWORD_PTR>(this));
     SendMessageW(m_edit, WM_SETFONT, reinterpret_cast<WPARAM>(t.ui), FALSE);
-    SendMessageW(m_edit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(t.S(6), t.S(6)));
+    SendMessageW(m_edit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(t.S(9), t.S(5)));
     DarkMode::ApplyControl(m_edit, t.dark);
+    InvalidateRect(m_list, &box, FALSE);
     SetWindowPos(m_edit, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
     // The name without its extension selected (all of it for folders)
     const size_t dot = (item.attrs & FILE_ATTRIBUTE_DIRECTORY) ? std::wstring::npos : item.display.find_last_of(L'.');
@@ -312,6 +327,8 @@ void FileList::CommitRename(bool apply)
     text.resize(GetWindowTextW(edit, text.data(), static_cast<int>(text.size())));
     const bool hadFocus = GetFocus() == edit;
     DestroyWindow(edit);
+    InvalidateRect(m_list, &m_renameBox, FALSE);
+    m_renameBox = {};
     if (hadFocus)
         SetFocus(m_list);
     const std::wstring from = m_renameFrom;

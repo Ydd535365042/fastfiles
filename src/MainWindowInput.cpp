@@ -387,6 +387,15 @@ std::wstring UrlEncode(const std::wstring& text)
 
 // --- Search suggestions (Files' PopulateOmnibarSuggestionsForSearchMode) ---
 
+void MainWindow::PositionSearchSuggest()
+{
+    if (!m_suggest.Visible())
+        return;
+    RECT box = m_searchFrame;
+    MapWindowPoints(m_hwnd, HWND_DESKTOP, reinterpret_cast<POINT*>(&box), 2);
+    m_suggest.Reposition(box);
+}
+
 void MainWindow::UpdateSearchSuggest()
 {
     std::wstring text(static_cast<size_t>(GetWindowTextLengthW(m_search)) + 1, L'\0');

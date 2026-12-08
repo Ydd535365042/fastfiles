@@ -110,6 +110,7 @@ void MainWindow::ToggleFullScreen()
         m_fullScreen = true;
         m_round.Suppress(true);
         SetWindowLongPtrW(m_hwnd, GWL_STYLE, (GetWindowLongPtrW(m_hwnd, GWL_STYLE) & ~WS_OVERLAPPEDWINDOW) | WS_POPUP);
+        ConfigureCaptionFrame();
         const RECT& r = mi.rcMonitor;
         SetWindowPos(m_hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_FRAMECHANGED | SWP_NOOWNERZORDER);
     }
@@ -117,6 +118,7 @@ void MainWindow::ToggleFullScreen()
     {
         m_fullScreen = false;
         SetWindowLongPtrW(m_hwnd, GWL_STYLE, (GetWindowLongPtrW(m_hwnd, GWL_STYLE) & ~WS_POPUP) | WS_OVERLAPPEDWINDOW);
+        ConfigureCaptionFrame();
         SetWindowPlacement(m_hwnd, &m_restorePlacement);
         SetWindowPos(m_hwnd, nullptr, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER);
         m_round.Suppress(false);
@@ -231,9 +233,31 @@ void MainWindow::ShowMoreMenu(const RECT& button)
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, MorePalette, Tr(L"命令面板\tCtrl+Shift+P"));
     AppendMenuW(menu, MF_STRING, MoreSettings, Tr(L"设置\tCtrl+,"));
+    constexpr int overflowBase = 100;
+    const auto overflow = m_cmd.OverflowItems();
+    if (!overflow.empty())
+    {
+        AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+        for (size_t i = 0; i < overflow.size(); ++i)
+        {
+            const auto& item = overflow[i];
+            const auto& label = item.label.empty() ? item.tip : item.label;
+            AppendMenuW(menu, MF_STRING | (item.enabled ? 0 : MF_GRAYED) | (item.checked ? MF_CHECKED : 0),
+                overflowBase + i, label.c_str());
+        }
+    }
     const int cmd = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTALIGN | TPM_TOPALIGN, button.right, button.bottom, 0, m_hwnd, nullptr);
     DestroyMenu(menu);
 
+    if (cmd >= overflowBase && static_cast<size_t>(cmd - overflowBase) < overflow.size())
+    {
+        const auto& item = overflow[cmd - overflowBase];
+        if (item.dropdown)
+            OnBarDropdown(item.id, button);
+        else
+            OnCommand(item.id);
+        return;
+    }
     if (cmd == MoreSettings || cmd == MorePalette)
     {
         RunAction(cmd == MoreSettings ? ActSettings : ActPalette);

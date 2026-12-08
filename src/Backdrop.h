@@ -39,6 +39,7 @@ struct Layer
     COLORREF key = 0;
     COLORREF fill[kLayerFills]{};
     int pct[kLayerFills]{};
+    bool operator==(const Layer&) const = default;
 };
 void SetLayers(const std::vector<Layer>& layers);
 // Swaps the key pixels of a painted 32bpp top-down buffer (0x00RRGGBB) inside rc (client coordinates of hwnd).

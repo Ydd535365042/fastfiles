@@ -190,7 +190,8 @@ class BufferedPaint
 {
 public:
     // visibleOnly: the buffer is clipped to what of the window is on screen (its children cut out): a parent drawing
-    // big shapes its children cover (the main window's cards) does only the part that shows; same pixels where seen
+    // big shapes its children cover (the main window's cards) does only the part that shows.
+    // The caller must fill the visible background before drawing any shapes.
     explicit BufferedPaint(HWND hwnd, bool visibleOnly = false);
     ~BufferedPaint();
     HDC dc() const { return m_buffer->dc; }

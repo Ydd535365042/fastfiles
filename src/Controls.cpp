@@ -150,6 +150,15 @@ bool ButtonBar::IsEnabled(int id) const
     return false;
 }
 
+std::vector<ButtonBar::Item> ButtonBar::OverflowItems() const
+{
+    std::vector<Item> items;
+    for (const auto& item : m_items)
+        if (item.id > 0 && item.id != m_overflowButton && item.visible && IsRectEmpty(&item.rc))
+            items.push_back(item);
+    return items;
+}
+
 int ButtonBar::ItemWidth(HDC hdc, const Item& item, bool compact) const
 {
     const Theme& t = *m_theme;
@@ -219,29 +228,52 @@ void ButtonBar::Relayout()
     const int h = std::min(static_cast<int>(rc.bottom), t.S(32));
     const int top = (rc.bottom - h) / 2;
     HDC hdc = GetDC(m_hwnd);
-    const auto shown = Shown();
-    auto total = [&](bool compact)
+    auto shown = Shown();
+    std::vector<int> widths(m_items.size());
+    const auto measure = [&](bool compact)
     {
         int w = pad * 2;
         for (size_t i = 0; i < m_items.size(); ++i)
             if (shown[i])
-                w += ItemWidth(hdc, m_items[i], compact) + gap;
+            {
+                widths[i] = ItemWidth(hdc, m_items[i], compact);
+                w += widths[i] + gap;
+            }
         return w;
     };
-    // Narrow windows drop labels (icons only), like Files' collapsed toolbar
-    const bool compact = total(false) > rc.right;
-    int spare = std::max(0, static_cast<int>(rc.right) - total(compact));
+    int total = measure(false);
+    m_compactItems = total + (m_compactItems && m_overflowButton ? t.S(12) : 0) > rc.right;
+    if (m_compactItems)
+        total = measure(true);
+    ReleaseDC(m_hwnd, hdc);
+    // First drop labels, then send the trailing commands to the existing More menu.
+    // Keep the spacer so More stays at the right edge.
+    bool buttonAfter = false;
+    for (size_t i = m_items.size(); i-- > 0;)
+    {
+        if (!shown[i])
+            continue;
+        const int id = m_items[i].id;
+        if ((id == 0 && !buttonAfter) || (total > rc.right && id > 0 && id != m_overflowButton))
+        {
+            shown[i] = false;
+            total -= widths[i] + gap;
+        }
+        else
+            buttonAfter = id > 0;
+    }
+    int spare = std::max(0, static_cast<int>(rc.right) - total);
     int x = pad;
     for (size_t i = 0; i < m_items.size(); ++i)
     {
         Item& item = m_items[i];
-        int w = ItemWidth(hdc, item, compact);
+        int w = widths[i];
         if (item.id < 0)
         {
             w = spare;
             spare = 0;
         }
-        if (!shown[i])
+        if (!shown[i] || x + w > rc.right)
         {
             item.rc = {};
         }
@@ -259,7 +291,12 @@ void ButtonBar::Relayout()
             SendMessageW(m_tooltip, TTM_NEWTOOLRECTW, 0, reinterpret_cast<LPARAM>(&ti));
         }
     }
-    ReleaseDC(m_hwnd, hdc);
+    if (m_focus >= 0 && m_focus < static_cast<int>(m_items.size()) && IsRectEmpty(&m_items[m_focus].rc))
+    {
+        m_focus = -1;
+        if (GetFocus() == m_hwnd && m_overflowButton)
+            FocusItem(m_overflowButton);
+    }
     InvalidateRect(m_hwnd, nullptr, FALSE);
 }
 
@@ -278,7 +315,7 @@ void ButtonBar::FocusItem(int id)
 {
     m_focus = -1;
     for (size_t i = 0; i < m_items.size(); ++i)
-        if (m_items[i].id == id)
+        if (m_items[i].id == id && m_items[i].enabled && !IsRectEmpty(&m_items[i].rc))
             m_focus = static_cast<int>(i);
     m_ring = true;
     // The bar's name is the focused button's (what a screen reader reads; tests read it too)
@@ -535,7 +572,7 @@ LRESULT ButtonBar::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
     case WM_KEYDOWN:
         // Enter / Space press the focused button (a dropdown opens its menu); the button may have gone meanwhile
         if ((wp == VK_RETURN || wp == VK_SPACE) && m_focus >= 0 && m_focus < static_cast<int>(m_items.size()) &&
-            m_items[m_focus].visible && m_items[m_focus].enabled)
+            m_items[m_focus].visible && m_items[m_focus].enabled && !IsRectEmpty(&m_items[m_focus].rc))
         {
             const int index = m_focus;
             m_flash = index;

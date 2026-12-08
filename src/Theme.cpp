@@ -829,7 +829,7 @@ BufferedPaint::BufferedPaint(HWND hwnd, bool visibleOnly) : m_hwnd(hwnd)
     m_target = BeginPaint(hwnd, &m_ps);
     GetClientRect(hwnd, &m_rc);
     // A top-down 32bpp DIB: the backdrop material is composed into its pixels before the blit
-    m_buffer = std::make_unique<PaintBuffer>(m_target, m_rc.right, m_rc.bottom, m_ps.rcPaint);
+    m_buffer = std::make_unique<PaintBuffer>(m_target, m_rc.right, m_rc.bottom, visibleOnly ? RECT{} : m_ps.rcPaint);
     // (the paint DC's visible region is in screen coordinates; the buffer's are the client area's. The shared buffer's
     // RestoreDC takes the clip off again, an own one is deleted)
     if (visibleOnly)
@@ -850,10 +850,7 @@ BufferedPaint::~BufferedPaint()
 {
     const RECT& p = m_ps.rcPaint;
     if (m_buffer->bits && Backdrop::Active())
-    {
-        GdiFlush();
         Backdrop::Compose(m_hwnd, m_buffer->bits, m_buffer->width, p, nullptr, m_target);
-    }
     BitBlt(m_target, p.left, p.top, p.right - p.left, p.bottom - p.top, m_buffer->dc, p.left, p.top, SRCCOPY);
     m_buffer.reset();
     EndPaint(m_hwnd, &m_ps);

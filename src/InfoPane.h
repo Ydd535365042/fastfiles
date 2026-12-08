@@ -25,7 +25,6 @@ public:
 
     bool Create(HWND parent, int id, const Theme* theme);
     void Destroy();
-    void Move(const RECT& rc);
     void Relayout();
     HWND Hwnd() const { return m_hwnd; }
     Page CurrentPage() const { return m_page; }

@@ -129,7 +129,7 @@ LRESULT CALLBACK Tab::HostProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
     {
         auto* self = reinterpret_cast<Tab*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
         RECT rc{ 0, 0, LOWORD(lp), HIWORD(lp) };
-        if (self && self->m_browser)
+        if (self && self->m_browser && (self->m_results || (!self->m_onHome && !self->m_columns && !self->m_listShown)))
             self->m_browser->SetRect(nullptr, rc);
         if (self && self->m_columns)
             self->m_columns->Move(rc);
@@ -420,6 +420,12 @@ void Tab::RebuildSettings()
 
 void Tab::SetBrowserShown(bool shown)
 {
+    if (shown && m_browser)
+    {
+        RECT rc{};
+        GetClientRect(m_host, &rc);
+        m_browser->SetRect(nullptr, rc);
+    }
     // The explorer browser's own top-level child window(s) under the host; the pages and the columns are siblings
     const HWND home = m_home ? m_home->Hwnd() : nullptr;
     const HWND settings = m_settings ? m_settings->Hwnd() : nullptr;

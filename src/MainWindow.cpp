@@ -5,6 +5,7 @@
 #include "Share.h"
 #include "SmoothScroll.h"
 #include "resource.h"
+#include <dwmapi.h>
 
 namespace
 {
@@ -121,6 +122,26 @@ void MainWindow::RepaintMaterial()
         }, 0);
 }
 
+void MainWindow::ConfigureCaptionFrame()
+{
+    // Extended captions can use white glyphs on Windows 10 even over an app-painted light background.
+    // The existing palette-aware controls cover that case within the same system frame.
+    if (!m_fullScreen && m_theme.dark)
+    {
+        const MARGINS margins{ 0, 0, Scale(kTitleRow, m_dpi), 0 };
+        if (SUCCEEDED(DwmExtendFrameIntoClientArea(m_hwnd, &margins)))
+        {
+            SetPropW(m_hwnd, L"FastFiles.NativeCaption", reinterpret_cast<HANDLE>(1));
+            return;
+        }
+    }
+    if (RemovePropW(m_hwnd, L"FastFiles.NativeCaption"))
+    {
+        const MARGINS margins{};
+        DwmExtendFrameIntoClientArea(m_hwnd, &margins);
+    }
+}
+
 LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
 {
     if (LRESULT result = 0; HandleTrayMessage(msg, wp, lp, result))
@@ -165,6 +186,7 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
         m_dpi = GetDpiForWindow(m_hwnd);
         m_round.SetDpi(m_dpi);
         m_round.Attach(m_hwnd, true);
+        ConfigureCaptionFrame();
         CreateChildren();
         // Re-run WM_NCCALCSIZE now that the client area extends over the caption
         SetWindowPos(m_hwnd, nullptr, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
@@ -176,10 +198,24 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
             auto* params = reinterpret_cast<NCCALCSIZE_PARAMS*>(lp);
             // A frame drag keeps the old picture: throwing it away (WVR_REDRAW) had every window of the window painted
             // again on each step, and the whole window flashed while it was resized. Each size of a drag is painted
-            // whole in WM_SIZE before the next one (m_moving), so what moves with the left or top edge is right again
-            // within the step. A size change at once (maximize, restore, snap) is painted whole anyway: there the old
-            // picture at the top left would show the page one size off (Home's centered cards) until then.
-            const LRESULT keep = m_moving ? 0 : WVR_REDRAW;
+            // whole in WM_SIZE before the next one (m_moving). The picture is kept against the edges that don't move:
+            // the top left for a right / bottom drag, the right (WVR_ALIGNRIGHT) / bottom (WVR_ALIGNBOTTOM) for a
+            // left / top drag. Kept at the top left there, everything pinned to the right / bottom went one step out
+            // with the dragged edge and came back after the paint: the whole window shook. Now on every edge what is
+            // pinned to the still side stays put and what is next to the dragged edge follows it a step later.
+            // A size change at once (maximize, restore, snap) is painted whole anyway: there the old picture at the
+            // top left would show the page one size off (Home's centered cards) until then.
+            LRESULT keep = WVR_REDRAW;
+            if (m_moving)
+            {
+                const RECT& now = params->rgrc[0];
+                const RECT& was = params->rgrc[1]; // (the window before the change, on entry)
+                const bool right = now.left != was.left && now.right == was.right;
+                const bool bottom = now.top != was.top && now.bottom == was.bottom;
+                keep = right || bottom ? (right ? WVR_ALIGNRIGHT : WVR_ALIGNLEFT) | (bottom ? WVR_ALIGNBOTTOM : WVR_ALIGNTOP) : 0;
+                if (now.right - now.left != was.right - was.left || now.bottom - now.top != was.bottom - was.top)
+                    m_keptRightBottom = right || bottom;
+            }
             // Rounded by a region (Windows 8 / 10): no frame at all, RoundFrame's window outside takes the resize band
             if (m_round.Custom() && !IsZoomed(m_hwnd) && !m_fullScreen)
                 return keep;
@@ -195,7 +231,25 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
         }
         break;
     case WM_NCHITTEST:
+        if (GetPropW(m_hwnd, L"FastFiles.NativeCaption"))
+        {
+            LRESULT result{};
+            if (DwmDefWindowProc(m_hwnd, msg, wp, lp, &result))
+                return result;
+        }
         return HitTestFrame({ GET_X_LPARAM(lp), GET_Y_LPARAM(lp) });
+    case WM_NCMOUSELEAVE:
+    case WM_NCMOUSEMOVE:
+    case WM_NCLBUTTONDOWN:
+    case WM_NCLBUTTONUP:
+    case WM_NCLBUTTONDBLCLK:
+        if (GetPropW(m_hwnd, L"FastFiles.NativeCaption"))
+        {
+            LRESULT result{};
+            if (DwmDefWindowProc(m_hwnd, msg, wp, lp, &result))
+                return result;
+        }
+        break;
     case WM_WINDOWPOSCHANGING:
     {
         // Test mode: a size change is one layout step as well (LayoutProbe; nothing otherwise)
@@ -216,47 +270,26 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
     }
     case WM_WINDOWPOSCHANGED:
     {
-        // Resized: the window's picture is in its new surface (what Windows kept of it), but DWM shows only what was
-        // drawn into it since, and until the layout's paint is done (a frame, more) the rest was black, or see-through
-        // on the screen: the whole window blinked on every step of a frame drag. Drawn into at once, all of it (the
-        // picture onto itself), and again after the region (rounded corners, Windows 8 / 10: it gives the surface
-        // again), with what the size uncovered filled with the background.
-        // (only the size change's own WM_WINDOWPOSCHANGED: the region's SetWindowRgn sends one of its own in between,
-        // SWP_NOSIZE, which would do it before the region is in and lose what the size uncovered)
+        // SetWindowRgn can send a nested SWP_NOSIZE notification. Only the actual resize prepares the new strips.
         const bool sizing = !(reinterpret_cast<const WINDOWPOS*>(lp)->flags & SWP_NOSIZE);
         RECT rc{};
         GetClientRect(m_hwnd, &rc);
         const bool resized = sizing && !IsRectEmpty(&m_sizeFrom) &&
             (rc.right != m_sizeFrom.right - m_sizeFrom.left || rc.bottom != m_sizeFrom.bottom - m_sizeFrom.top);
-        // Not the picture drawn into itself for a frame drag of the left / top edge (the right and bottom stay on the
-        // screen): nothing of it showed see-through, and the picture drawn into the new surface there (at the window's
-        // new top left) showed everything one step off until the layout's paint: the whole window shook on every
-        // step. That drag as before 1.0.1.3: the uncovered strip filled, then the layout's paint.
-        RECT now{};
-        GetWindowRect(m_hwnd, &now);
-        const bool leftTop = resized && m_moving && now.right == m_sizeFromWindow.right && now.bottom == m_sizeFromWindow.bottom &&
-            (now.left != m_sizeFromWindow.left || now.top != m_sizeFromWindow.top);
-        const auto touch = [&]
-        {
-            if (HDC dc = GetDCEx(m_hwnd, nullptr, DCX_CACHE))
-            {
-                BitBlt(dc, 0, 0, rc.right, rc.bottom, dc, 0, 0, SRCCOPY);
-                ReleaseDC(m_hwnd, dc);
-            }
-            GdiFlush();
-        };
-        if (resized && !leftTop)
-            touch();
         m_round.Update();
         if (sizing)
             for (RECT& s : m_uncovered)
                 s = {};
         if (resized)
         {
-            if (m_round.Custom() && !leftTop)
-                touch();
+            // Mark the preserved pixels in the resized DWM surface before laying out the child windows.
+            if (HDC dc = GetDCEx(m_hwnd, nullptr, DCX_CACHE))
+            {
+                BitBlt(dc, 0, 0, rc.right, rc.bottom, dc, 0, 0, SRCCOPY);
+                ReleaseDC(m_hwnd, dc);
+            }
             if (rc.right > m_sizeFrom.right - m_sizeFrom.left || rc.bottom > m_sizeFrom.bottom - m_sizeFrom.top)
-                PaintUncovered(m_sizeFrom, m_moving, m_uncovered);
+                PaintUncovered(m_sizeFrom, m_uncovered);
             GdiFlush();
         }
         // (WM_SIZE and its Layout come from DefWindowProc here)
@@ -311,21 +344,32 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
         Layout();
         // (what was uncovered, a child included: the sidebar / the tab row a left / top edge's drag reaches, which the
         // layout doesn't touch when their size stays)
+        InvalidateChildAreas(m_hwnd, m_uncovered, ARRAYSIZE(m_uncovered));
         for (RECT& s : m_uncovered)
-        {
-            if (!IsRectEmpty(&s))
-                RedrawWindow(m_hwnd, &s, nullptr, RDW_INVALIDATE | RDW_ALLCHILDREN);
             s = {};
-        }
-        // Dragging the frame: each size is painted whole before the next one (see WM_MOUSEMOVE's splitter drags)
+        // Dragging the frame: each size is painted whole before the next one (see WM_MOUSEMOVE's splitter drags).
+        // A left / top edge's drag keeps the old picture against the right / bottom (WM_NCCALCSIZE): everything pinned
+        // to the dragged side shows one step off until it's painted, the file list most of it, so it goes first
+        // (painted last it stayed off for the whole step)
         if (m_moving)
+        {
+            if (const TabSlot* slot = m_keptRightBottom ? ActiveSlot() : nullptr)
+                for (const auto& pane : slot->panes)
+                    if (pane)
+                        pane->ForEachList([](FileList* list)
+                        {
+                            if (IsWindowVisible(list->Hwnd()))
+                                RedrawWindow(list->Hwnd(), nullptr, nullptr, RDW_UPDATENOW | RDW_ALLCHILDREN);
+                        });
             RedrawWindow(m_hwnd, nullptr, nullptr, RDW_UPDATENOW | RDW_ALLCHILDREN);
+        }
         return 0;
     }
     case WM_DPICHANGED:
     {
         m_dpi = HIWORD(wp);
         m_round.SetDpi(m_dpi);
+        ConfigureCaptionFrame();
         UpdateFonts();
         const RECT* rc = reinterpret_cast<const RECT*>(lp);
         SetWindowPos(m_hwnd, nullptr, rc->left, rc->top, rc->right - rc->left, rc->bottom - rc->top, SWP_NOZORDER | SWP_NOACTIVATE);
@@ -333,8 +377,8 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
         return 0;
     }
     case WM_GETMINMAXINFO:
-        // The compact overlay is 400x350 physical pixels (Files' AppWindow.Resize), below the normal minimum
-        reinterpret_cast<MINMAXINFO*>(lp)->ptMinTrackSize = m_compact ? POINT{ Scale(200, m_dpi), Scale(150, m_dpi) }
+        // The compact overlay still needs room for the navigation controls and the file view.
+        reinterpret_cast<MINMAXINFO*>(lp)->ptMinTrackSize = m_compact ? POINT{ Scale(320, m_dpi), Scale(350, m_dpi) }
                                                                       : POINT{ Scale(560, m_dpi), Scale(360, m_dpi) };
         return 0;
     case WM_SYSCOMMAND:
@@ -519,6 +563,7 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
         break;
     case WM_EXITSIZEMOVE:
         m_moving = false;
+        m_keptRightBottom = false;
         Backdrop::SetMoving(false);
         KillTimer(m_hwnd, kMoveTimer);
         if (Backdrop::Live())
@@ -540,6 +585,8 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
         break;
     case WM_MOVE:
     case WM_ENTERSIZEMOVE:
+        if (msg == WM_MOVE)
+            PositionSearchSuggest();
         if (m_paletteOpen)
             ClosePalette(false);
         if (msg == WM_ENTERSIZEMOVE)
@@ -569,18 +616,24 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
         }
         [[fallthrough]];
     case WM_LBUTTONDOWN:
-        if (OverPaneSplitter(GET_X_LPARAM(lp), GET_Y_LPARAM(lp)))
+    {
+        const int x = GET_X_LPARAM(lp), y = GET_Y_LPARAM(lp);
+        if (OverPaneSplitter(x, y))
         {
+            const TabSlot* slot = ActiveSlot();
+            m_splitterGrabOffset = slot && slot->horizontal ? y - m_paneSplit.top : x - m_paneSplit.left;
             m_paneDragging = true;
             SetCapture(m_hwnd);
         }
-        else if (OverSplitter(GET_X_LPARAM(lp), GET_Y_LPARAM(lp)))
+        else if (OverSplitter(x, y))
         {
+            m_splitterGrabOffset = x - m_sidebarExtent;
             m_dragging = true;
             SetCapture(m_hwnd);
         }
-        else if (OverInfoSplitter(GET_X_LPARAM(lp), GET_Y_LPARAM(lp)))
+        else if (OverInfoSplitter(x, y))
         {
+            m_splitterGrabOffset = m_infoBottom ? y - m_infoCard.top : x - m_infoCard.left;
             m_infoDragging = true;
             SetCapture(m_hwnd);
         }
@@ -597,6 +650,7 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
             FocusAddress();
         }
         return 0;
+    }
     case WM_MOUSEMOVE:
     {
         // A splitter drag: every step is one whole frame. The children and the gaps between them are painted here and
@@ -614,8 +668,11 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
             {
                 const int gap = Scale(kPaneGap, m_dpi);
                 const int span = slot->horizontal ? m_viewRect.bottom - m_viewRect.top - gap : m_viewRect.right - m_viewRect.left - gap;
-                const int pos = slot->horizontal ? GET_Y_LPARAM(lp) - m_viewRect.top : GET_X_LPARAM(lp) - m_viewRect.left;
-                if (const int ratio = span > 0 ? std::clamp(MulDiv(pos - gap / 2, 1000, span), 150, 850) : slot->ratio; ratio != slot->ratio)
+                const int origin = slot->horizontal ? m_viewRect.top : m_viewRect.left;
+                const int divider = slot->horizontal ? m_paneSplit.top : m_paneSplit.left;
+                const int target = (slot->horizontal ? GET_Y_LPARAM(lp) : GET_X_LPARAM(lp)) - m_splitterGrabOffset - origin;
+                const int ratio = span > 0 ? std::clamp(MulDiv(target, 1000, span), 150, 850) : slot->ratio;
+                if (span > 0 && MulDiv(span, ratio, 1000) != divider - origin)
                 {
                     slot->ratio = ratio;
                     PlacePanes();
@@ -625,25 +682,36 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
         }
         else if (m_dragging)
         {
-            if (const int w = std::clamp(MulDiv(GET_X_LPARAM(lp), 96, static_cast<int>(m_dpi)), 160, 600); w != m_sidebarWidth)
+            const int minimum = Scale(160, m_dpi);
+            if (m_sidebarLimit >= minimum)
             {
-                m_sidebarWidth = w;
-                Layout();
-                moved = true;
+                const int target = std::clamp(GET_X_LPARAM(lp) - m_splitterGrabOffset, minimum, m_sidebarLimit);
+                if (target != m_sidebarExtent)
+                {
+                    m_sidebarWidth = MulDiv(target, 96, m_dpi);
+                    Layout();
+                    moved = true;
+                }
             }
         }
         else if (m_infoDragging)
         {
             RECT rc;
             GetClientRect(m_hwnd, &rc);
-            int& size = m_infoBottom ? m_infoHeight : m_infoWidth;
-            const int next = m_infoBottom ? std::clamp(MulDiv(rc.bottom - Scale(kCardMargin, m_dpi) - GET_Y_LPARAM(lp), 96, static_cast<int>(m_dpi)), 140, 900)
-                                          : std::clamp(MulDiv(rc.right - Scale(kCardMargin, m_dpi) - GET_X_LPARAM(lp), 96, static_cast<int>(m_dpi)), 200, 900);
-            if (next != size)
+            const int minimum = Scale(m_infoBottom ? 140 : 180, m_dpi);
+            if (!IsRectEmpty(&m_infoCard) && m_infoLimit >= minimum)
             {
-                size = next;
-                Layout();
-                moved = true;
+                int& size = m_infoBottom ? m_infoHeight : m_infoWidth;
+                const int extent = m_infoBottom ? m_infoCard.bottom - m_infoCard.top : m_infoCard.right - m_infoCard.left;
+                const int end = m_infoBottom ? rc.bottom : rc.right;
+                const int pos = m_infoBottom ? GET_Y_LPARAM(lp) : GET_X_LPARAM(lp);
+                const int target = std::clamp(end - Scale(kCardMargin, m_dpi) - pos + m_splitterGrabOffset, minimum, m_infoLimit);
+                if (target != extent)
+                {
+                    size = MulDiv(target, 96, m_dpi);
+                    Layout();
+                    moved = true;
+                }
             }
         }
         if (moved)
@@ -686,6 +754,8 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
         break;
     }
     case WM_ACTIVATE:
+        if (LOWORD(wp) != WA_INACTIVE)
+            ConfigureCaptionFrame();
         // The status center's flyout taking the activation leaves the window's look as it is (Files' flyout is in the window)
         SetLooksActive(LOWORD(wp) != WA_INACTIVE || m_center.KeepsWindowActive());
         if (LOWORD(wp) == WA_INACTIVE && m_paletteOpen)
@@ -720,6 +790,7 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
         DestroyWindow(m_hwnd);
         return 0;
     case WM_DESTROY:
+        RemovePropW(m_hwnd, L"FastFiles.NativeCaption");
         m_round.Detach();
         OnDestroy();
         PostQuitMessage(0);

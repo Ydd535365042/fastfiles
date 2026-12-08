@@ -151,6 +151,7 @@ void MainWindow::CreateCommandBar()
 {
     // Filled by RebuildCommandBar from the user's toolbar (ApplySettings -> LoadToolbarLists)
     m_cmd.Create(m_hwnd, IdCmdBar, &m_theme, this, {}, &m_theme.toolbar);
+    m_cmd.SetOverflowButton(BtnMore);
 }
 
 void MainWindow::OnBarDropdown(int id, const RECT& screen)
@@ -324,9 +325,8 @@ void MainWindow::CopyPath()
 
 void MainWindow::ToggleSidebar()
 {
-    m_sidebarVisible = !m_sidebarVisible;
-    if (m_sidebar && m_sidebar->Hwnd())
-        ShowWindow(m_sidebar->Hwnd(), m_sidebarVisible ? SW_SHOW : SW_HIDE);
+    bool& visible = m_compact ? m_compactSidebarVisible : m_sidebarVisible;
+    visible = !visible;
     Layout();
     UpdateToggleButtons();
 }

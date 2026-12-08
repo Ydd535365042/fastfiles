@@ -202,7 +202,7 @@ void MainWindow::RebuildCommandBar(unsigned contexts)
              I{ BtnSelect, Glyph::Select, Tr(L"选择"), Tr(L"全选、反选、取消选择"), true }, I{ BtnSort, Glyph::Sort, Tr(L"排序"), Tr(L"排序和分组"), true },
              I{ BtnLayout, Glyph::Layout, Tr(L"布局"), Tr(L"布局和显示选项 (Ctrl+Shift+1…6)"), true },
              I{ BtnDualPane, Glyph::DualPane, L"", Tr(L"双窗格 (Ctrl+Shift+S)，Alt+Shift+V 左右 / Alt+Shift+H 上下") },
-             I{ BtnInfoPane, Glyph::Pane, L"", Tr(L"详情/预览窗格 (Ctrl+Alt+I / Alt+P)") }, I{ BtnMore, Glyph::More, L"", Tr(L"更多"), true } })
+             I{ BtnInfoPane, Glyph::Pane, L"", Tr(L"详情/预览窗格 (Ctrl+Alt+I / Alt+P)") }, I{ BtnMore, Glyph::More, L"", Tr(L"更多选项..."), true } })
         items.push_back(std::move(item));
     m_cmd.SetItems(std::move(items));
     UpdateToggleButtons();
@@ -233,7 +233,7 @@ void MainWindow::UpdateToggleButtons()
         case BtnFilter: return m_filterVisible;
         case BtnDualPane: case ActDualPane: return slot && slot->Split();
         case BtnInfoPane: return m_infoVisible;
-        case BtnSidebar: return m_sidebarVisible;
+        case BtnSidebar: return m_compact ? m_compactSidebarVisible : m_sidebarVisible;
         case ActToggleHidden: return m_settings.showHidden;
         case ActToggleDotFiles: return m_settings.showDotFiles;
         case ActToggleCheckboxes: return m_prefs.checkboxes;

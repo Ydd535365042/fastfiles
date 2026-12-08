@@ -81,10 +81,13 @@ const SearchSuggest::Entry* SearchSuggest::Selected() const
     return m_selected >= 0 && m_selected < static_cast<int>(m_entries.size()) ? &m_entries[m_selected] : nullptr;
 }
 
-void SearchSuggest::Relayout()
+void SearchSuggest::Reposition(const RECT& below)
 {
-    if (Visible())
+    if (Visible() && !EqualRect(&m_below, &below))
+    {
+        m_below = below;
         Resize();
+    }
 }
 
 void SearchSuggest::Resize()
@@ -92,8 +95,20 @@ void SearchSuggest::Resize()
     const Theme& t = *m_theme;
     const int rows = std::max(1, std::min(static_cast<int>(m_entries.size()), static_cast<int>(kMax) + 1));
     const int h = rows * t.S(kRow) + t.S(kPad) * 2 + 2;
-    const int w = std::max<int>(m_below.right - m_below.left, t.S(320));
-    SetWindowPos(m_hwnd, HWND_TOPMOST, m_below.right - w, m_below.bottom + t.S(4), w, h, SWP_NOACTIVATE);
+    int w = std::max<int>(m_below.right - m_below.left, t.S(320));
+    const int gap = t.S(4);
+    int x = m_below.right - w, y = m_below.bottom + gap;
+    MONITORINFO monitor{ sizeof(monitor) };
+    if (GetMonitorInfoW(MonitorFromRect(&m_below, MONITOR_DEFAULTTONEAREST), &monitor))
+    {
+        const RECT& work = monitor.rcWork;
+        w = std::min<int>(w, work.right - work.left);
+        x = std::clamp<int>(m_below.right - w, work.left, work.right - w);
+        if (y + h > work.bottom && m_below.top - gap - h >= work.top)
+            y = m_below.top - gap - h;
+        y = std::clamp<int>(y, work.top, std::max(work.top, work.bottom - h));
+    }
+    SetWindowPos(m_hwnd, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE);
     InvalidateRect(m_hwnd, nullptr, FALSE);
 }
 

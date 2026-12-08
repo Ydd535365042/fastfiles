@@ -27,7 +27,7 @@ public:
     void Move(int delta);
     const Entry* Selected() const; // null when nothing is highlighted
     const std::vector<Entry>& Entries() const { return m_entries; }
-    void Relayout();
+    void Reposition(const RECT& below);
 
     // Folder items matching text, found on a worker (Rust ff_search, current folder and below, at most 10); posts
     // kMsgItems to the owner with lParam an owned std::vector<Entry>* and wParam the request number

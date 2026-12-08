@@ -97,12 +97,6 @@ void Sidebar::Destroy()
     m_itemTarget.Reset();
 }
 
-void Sidebar::Move(const RECT& rc)
-{
-    if (m_hwnd)
-        MoveChild(m_hwnd, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top);
-}
-
 void Sidebar::Relayout()
 {
     if (m_tooltip)

@@ -157,6 +157,8 @@ void MainWindow::SetCompactOverlay(bool on)
         if (IsZoomed(m_hwnd))
             ShowWindow(m_hwnd, SW_RESTORE);
         m_compact = true;
+        m_compactSidebarVisible = false;
+        SetWindowLongPtrW(m_hwnd, GWL_STYLE, GetWindowLongPtrW(m_hwnd, GWL_STYLE) & ~WS_MAXIMIZEBOX);
         RECT rc{};
         GetWindowRect(m_hwnd, &rc);
         // A tracked popup menu (the tab actions flyout, owned by m_hwnd) leaves the topmost band's internal
@@ -164,17 +166,20 @@ void MainWindow::SetCompactOverlay(bool on)
         // reports success but the window never actually re-enters the topmost band (WS_EX_TOPMOST doesn't stick,
         // even checked immediately). Demoting to HWND_NOTOPMOST first resets that state, so the following
         // HWND_TOPMOST then takes effect reliably; a plain no-menu toggle is unaffected by the extra step.
-        SetWindowPos(m_hwnd, HWND_NOTOPMOST, rc.left, rc.top, 400, 350, SWP_NOACTIVATE);
-        SetWindowPos(m_hwnd, HWND_TOPMOST, rc.left, rc.top, 400, 350, SWP_NOACTIVATE);
+        const int width = Scale(400, m_dpi), height = Scale(350, m_dpi);
+        SetWindowPos(m_hwnd, HWND_NOTOPMOST, rc.left, rc.top, width, height, SWP_FRAMECHANGED | SWP_NOACTIVATE);
+        SetWindowPos(m_hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
     else
     {
         // Files: SetPresenter(Overlapped) brings back the size and state from before
         m_compact = false;
-        SetWindowPos(m_hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        SetWindowLongPtrW(m_hwnd, GWL_STYLE, GetWindowLongPtrW(m_hwnd, GWL_STYLE) | WS_MAXIMIZEBOX);
+        SetWindowPos(m_hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         SetWindowPlacement(m_hwnd, &m_compactRestore);
     }
     m_strip.SetMaximized(IsZoomed(m_hwnd) != FALSE);
+    UpdateToggleButtons();
 }
 
 void MainWindow::SetStartPosition(POINT screen)

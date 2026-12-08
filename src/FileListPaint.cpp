@@ -53,7 +53,7 @@ void FileList::Paint(HWND hwnd, bool header)
             else
                 DrawItems(c.dc, ps.rcPaint);
             if (compose)
-                Backdrop::Compose(hwnd, c.bits, c.width, ps.rcPaint, &m_layers);
+                Backdrop::Compose(hwnd, c.bits, c.width, ps.rcPaint, &m_layers, target);
             if (!header && m_marquee)
             {
                 // Files' SelectionRectangle: SystemAccentColor at 0.5 with a SystemAccentColorLight1 stroke, over everything

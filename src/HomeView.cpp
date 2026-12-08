@@ -154,7 +154,8 @@ void HomeView::Layout()
     const Theme& t = *m_theme;
     RECT client;
     GetClientRect(m_hwnd, &client);
-    const int left = t.S(20), right = std::max<int>(left + t.S(160), client.right - t.S(20));
+    const int left = std::clamp<int>((client.right - t.S(100)) / 2, 0, t.S(20));
+    const int right = std::max<int>(left + 1, client.right - left);
     const int width = right - left, gap = t.S(8);
     m_cells.clear();
     int y = t.S(16);

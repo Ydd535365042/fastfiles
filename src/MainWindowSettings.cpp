@@ -315,6 +315,8 @@ void MainWindow::ApplyTheme(bool force)
         { m_theme.layer, { m_theme.layerFill, 0 }, { m_theme.layerPct, 0 } },
         { m_theme.toolbar, { m_theme.layerFill, m_theme.toolbarFill }, { m_theme.layerPct, m_theme.toolbarPct } } });
     DarkMode::ApplyWindow(m_hwnd, dark);
+    if (dark != (GetPropW(m_hwnd, L"FastFiles.NativeCaption") != nullptr) && !m_fullScreen)
+        ConfigureCaptionFrame();
     const auto alpha = [](int pct) { return pct * 255 / 100; };
     m_round.SetLook({ m_theme.windowBorder, m_theme.windowBorder, alpha(m_theme.windowBorderPct), alpha(m_theme.windowBorderInactivePct),
         alpha(m_theme.windowShadowPct), alpha(m_theme.windowShadowInactivePct), m_theme.chrome, m_theme.layer });

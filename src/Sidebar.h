@@ -24,7 +24,6 @@ public:
 
     bool Create(HWND parent, int id, const Theme* theme);
     void Destroy();
-    void Move(const RECT& rc);
     void Relayout(); // after a theme / DPI change
     HWND Hwnd() const { return m_hwnd; }
     void FocusByKeyboard() { m_keyboardFocus = true; SetFocus(m_hwnd); InvalidateRect(m_hwnd, nullptr, FALSE); } // Tab arrived

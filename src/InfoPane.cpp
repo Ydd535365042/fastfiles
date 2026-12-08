@@ -188,12 +188,6 @@ void InfoPane::ClearThumb()
     m_thumb = nullptr;
 }
 
-void InfoPane::Move(const RECT& rc)
-{
-    if (m_hwnd)
-        MoveChild(m_hwnd, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top);
-}
-
 void InfoPane::Relayout()
 {
     const Theme& t = *m_theme;

@@ -36,6 +36,8 @@ public:
     void SetItems(std::vector<Item> items); // replace everything (customized toolbar), tooltips included
     void SetSidebarLook(bool on) { m_sidebarLook = on; } // SidebarItem states (the sidebar footer's 设置), see Paint
     void SetButtonLook(bool on) { m_buttonLook = on; }   // DefaultButtonStyle states (the nav row's buttons), see Paint
+    void SetOverflowButton(int id) { m_overflowButton = id; }
+    std::vector<Item> OverflowItems() const;
     int ItemAt(POINT client) const;         // id of the button there, 0 for none
     bool IsEnabled(int id) const;
     RECT ScreenRect(int id) const;
@@ -74,6 +76,8 @@ private:
     bool m_tracking = false;
     bool m_sidebarLook = false;
     bool m_buttonLook = false;
+    int m_overflowButton = 0;
+    bool m_compactItems = false;
     int m_focus = -1;    // item index with the keyboard focus (-1 none)
     bool m_ring = false; // the focus came from the keyboard (a press with the mouse hides the ring again)
 };

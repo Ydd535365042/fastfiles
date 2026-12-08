@@ -152,9 +152,8 @@ private:
     void UpdateFonts();
     void Layout();
     void PaintChrome(HDC hdc, const RECT& rc);
-    // The window got bigger (was: the old client area, screen; dragged: a frame drag): what it uncovered, painted
-    // with the background at once; `strips` (client) get their real paint after the layout
-    void PaintUncovered(const RECT& was, bool dragged, RECT (&strips)[10]);
+    // Fill the newly exposed client strips, then repaint them with the final layout.
+    void PaintUncovered(const RECT& was, RECT (&strips)[8]);
     RECT ViewRect() const { return m_viewRect; }
     bool OverSplitter(int x, int y) const;
     bool OverInfoSplitter(int x, int y) const;
@@ -453,8 +452,12 @@ private:
     static constexpr int kCardRadius = 8, kCardGap = 4, kCardMargin = 8, kCardInset = 3; // MainPage: 0,0,8,8 padding, 4 between
     int m_bodyTop = 0;
     int m_sidebarWidth = 240; // 96-DPI units
+    int m_sidebarExtent = 0;  // the fitted width in client pixels
+    int m_sidebarLimit = 0;
     bool m_sidebarVisible = true;
+    bool m_compactSidebarVisible = false;
     bool m_dragging = false;
+    int m_splitterGrabOffset = 0; // distance from the grabbed splitter edge to the mouse
     bool m_editing = false;
     bool m_restoreSession = true;
     ULONGLONG m_statusHoldUntil = 0;
@@ -468,8 +471,10 @@ private:
     std::unique_ptr<InfoPane> m_info;
     bool m_infoVisible = false;
     int m_infoWidth = 300; // 96-DPI units
+    int m_infoLimit = 0;   // available space along the current splitter axis in client pixels
     int m_infoHeight = 300; // when it sits under the file area (Files: window content 700 wide or less)
     bool m_infoBottom = false;
+    bool m_infoPreferBottom = false;
     bool m_infoDragging = false;
     RECT m_infoRect{};
     long long m_infoKey = -1;
@@ -520,8 +525,9 @@ private:
     bool m_paletteOpen = false;
     // Dragging the window over the live material: no repaint while it moves, once it rests or is dropped (WM_MOVE)
     bool m_moving = false;
+    bool m_keptRightBottom = false; // this size step kept the old picture against the right / bottom (a left / top drag)
     RECT m_sizeFrom{}, m_sizeFromWindow{}; // the client area / the window on the screen right before a size change
-    RECT m_uncovered[10]{}; // what that size change uncovered (client), painted with the background, painted for real after the layout
+    RECT m_uncovered[8]{}; // the four exposed strips and four old corners (client)
     std::vector<bool> m_probeSteps; // test mode: WM_WINDOWPOSCHANGING / CHANGED pairs that started a LayoutProbe step
     void RepaintMaterial(); // our surfaces that show the material, for where the window is now
     // Files' search mode suggestions under the search box (MainWindowInput.cpp)
@@ -529,6 +535,8 @@ private:
     unsigned m_suggestRequest = 0;
     std::vector<SearchSuggest::Entry> m_suggestQuery; // the "Search for" row shown while the items are looked for
     void UpdateSearchSuggest();
+    void PositionSearchSuggest();
+    void ConfigureCaptionFrame();
     void OnSuggestItems(unsigned request, std::vector<SearchSuggest::Entry>* items);
     void PickSuggestion(int row);
     void SaveSearchQuery(const std::wstring& query); // Files' SaveSearchQueryToList

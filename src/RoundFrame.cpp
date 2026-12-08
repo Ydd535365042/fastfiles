@@ -1,4 +1,5 @@
 #include "RoundFrame.h"
+#include "Common.h"
 #include <dwmapi.h>
 #include <windowsx.h>
 #include <algorithm>
@@ -47,6 +48,10 @@ RoundFrame::~RoundFrame()
 
 void RoundFrame::Attach(HWND window, bool resizable)
 {
+    // Keep the resizable window in DWM's native frame. A changing GDI region caused the app surface
+    // and the separate shadow windows to appear at different steps of a drag.
+    if (resizable && !Windows11())
+        return;
     m_window = window;
     m_resizable = resizable;
     if (Windows11())
@@ -161,13 +166,13 @@ void RoundFrame::Update()
             // corner boxes the old and the new region cut differently can show something stale
             SetWindowRgn(m_window, round ? CreateRoundRectRgn(0, 0, w + 1, h + 1, d, d) : nullptr, FALSE);
             const int box = Radius() + 2;
+            RECT corners[8];
+            size_t count = 0;
             for (const SIZE s : { before, SIZE{ w, h } })
                 if (s.cx > 0 && s.cy > 0 && (wasRounded || round))
                     for (const POINT c : { POINT{ 0, 0 }, POINT{ s.cx - box, 0 }, POINT{ 0, s.cy - box }, POINT{ s.cx - box, s.cy - box } })
-                    {
-                        const RECT corner{ c.x, c.y, c.x + box, c.y + box };
-                        RedrawWindow(m_window, &corner, nullptr, RDW_INVALIDATE | RDW_ALLCHILDREN);
-                    }
+                        corners[count++] = { c.x, c.y, c.x + box, c.y + box };
+            InvalidateChildAreas(m_window, corners, count);
             // SetWindowRgn takes ownership of that one; keep our own copy to test pixels against (PtInRegion),
             // so the cap knows exactly which ones the hard region actually kept
             if (m_capRegion)
@@ -232,15 +237,21 @@ void RoundFrame::Update()
     }
     // The corner boxes over the window's corners (repainted with the region: on a size change)
     const int box = std::min({ Radius() + 2, w / 2, h / 2 });
+    // Once the corners are far enough apart, only the position of each patch changes on resize.
+    const SIZE capKey{ w > 2 * box ? 0 : w, h > 2 * box ? 0 : h };
     for (int i = 0; i < 4; ++i)
     {
         Piece& cap = m_cap[i];
         if (!cap.hwnd)
             continue;
         const int x0 = (i & 1) ? w - box : 0, y0 = (i & 2) ? h - box : 0;
-        if (!Fresh(cap, { w, h }))
-            PaintCap(cap, rc, x0, y0, box, (i & 2) != 0);
-        SetWindowPos(cap.hwnd, nullptr, rc.left + x0, rc.top + y0, box, box, SWP_NOACTIVATE | SWP_NOZORDER | SWP_SHOWWINDOW);
+        if (!Fresh(cap, capKey) && PaintCap(cap, rc, x0, y0, box, (i & 2) != 0))
+            Painted(cap, capKey);
+        const RECT target{ rc.left + x0, rc.top + y0, rc.left + x0 + box, rc.top + y0 + box };
+        RECT now{};
+        GetWindowRect(cap.hwnd, &now);
+        if (!EqualRect(&target, &now) || !IsWindowVisible(cap.hwnd))
+            SetWindowPos(cap.hwnd, nullptr, target.left, target.top, box, box, SWP_NOACTIVATE | SWP_NOZORDER | SWP_SHOWWINDOW);
     }
     // The frame's strips: top / bottom the full width (with the rounded corners), left / right the straight sides
     // between them (each repainted when its own size changes; a move only places them)
@@ -385,17 +396,18 @@ void RoundFrame::PaintStrip(Piece& piece, const RECT& strip, POINT at, SIZE fram
 // curve partly covers (showing whatever's behind, short of the curve). This window sits directly above the main
 // one (owned by it) and repaints only those mismatched pixels along the curve, blending the two looks by how
 // much the ideal curve actually covers each one, so the stair steps disappear. Everywhere else: fully transparent.
-void RoundFrame::PaintCap(Piece& piece, const RECT& rc, int x0, int y0, int box, bool bottom)
+bool RoundFrame::PaintCap(Piece& piece, const RECT& rc, int x0, int y0, int box, bool bottom)
 {
     const int fw = rc.right - rc.left, fh = rc.bottom - rc.top;
     if (box <= 0)
-        return;
+        return false;
     BITMAPINFO bi{};
     bi.bmiHeader = { sizeof(BITMAPINFOHEADER), box, -box, 1, 32, BI_RGB };
     HDC screen = GetDC(nullptr);
     HDC mem = CreateCompatibleDC(screen);
     void* bits = nullptr;
     HBITMAP bmp = CreateDIBSection(screen, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
+    bool painted = false;
     if (bmp && bits)
     {
         HGDIOBJ old = SelectObject(mem, bmp);
@@ -443,14 +455,14 @@ void RoundFrame::PaintCap(Piece& piece, const RECT& rc, int x0, int y0, int box,
         SIZE size{ box, box };
         POINT at{ rc.left + x0, rc.top + y0 };
         BLENDFUNCTION blend{ AC_SRC_OVER, 0, 255, AC_SRC_ALPHA };
-        UpdateLayeredWindow(piece.hwnd, screen, &at, &size, mem, &zero, 0, &blend, ULW_ALPHA);
+        painted = UpdateLayeredWindow(piece.hwnd, screen, &at, &size, mem, &zero, 0, &blend, ULW_ALPHA) != FALSE;
         SelectObject(mem, old);
-        Painted(piece, { fw, fh });
     }
     if (bmp)
         DeleteObject(bmp);
     DeleteDC(mem);
     ReleaseDC(nullptr, screen);
+    return painted;
 }
 
 LRESULT CALLBACK RoundFrame::FrameProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)

@@ -54,7 +54,7 @@ private:
     // One strip of the frame: `strip` within the whole frame (its size `frame`), placed with the frame at `at`
     void PaintStrip(Piece& piece, const RECT& strip, POINT at, SIZE frame);
     // One corner's anti-alias patch: the corner box at (x0, y0) of the window `rc`, `box` square
-    void PaintCap(Piece& piece, const RECT& rc, int x0, int y0, int box, bool bottom);
+    bool PaintCap(Piece& piece, const RECT& rc, int x0, int y0, int box, bool bottom);
     bool Fresh(const Piece& piece, SIZE key) const;
     void Painted(Piece& piece, SIZE key);
     void HidePieces();

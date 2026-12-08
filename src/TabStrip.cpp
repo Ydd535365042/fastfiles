@@ -300,7 +300,7 @@ void TabStrip::Relayout()
     // WinUI TabView (TabWidthMode Equal): 100-240 px per tab, scroll buttons once even 100 doesn't fit
     const int minW = t.S(100), maxW = t.S(240);
     int avail = std::max(0, static_cast<int>(m_min.left) - drag - plus - left);
-    m_overflow = n * minW > avail;
+    m_overflow = n * minW + (m_overflow ? t.S(8) : 0) > avail;
     if (m_overflow)
         avail = std::max(0, avail - 2 * arrow);
     m_tabWidth = n ? (m_overflow ? minW : std::clamp(avail / n, minW, maxW)) : 0;
@@ -515,9 +515,12 @@ void TabStrip::Paint(HDC hdc, const RECT& rc)
         else if (m_focusPart == kFocusActions && !IsRectEmpty(&m_actions))
             DrawFocusVisual(hdc, t, m_actions, t.S(5), t.chrome, &rc);
     }
-    PaintCaption(hdc, m_min, Part::Minimize, Glyph::Minimize);
-    PaintCaption(hdc, m_max, Part::Maximize, m_maximized ? Glyph::Restore : Glyph::Maximize);
-    PaintCaption(hdc, m_close, Part::Close, Glyph::Close);
+    if (!GetPropW(GetParent(m_hwnd), L"FastFiles.NativeCaption"))
+    {
+        PaintCaption(hdc, m_min, Part::Minimize, Glyph::Minimize);
+        PaintCaption(hdc, m_max, Part::Maximize, m_maximized ? Glyph::Restore : Glyph::Maximize);
+        PaintCaption(hdc, m_close, Part::Close, Glyph::Close);
+    }
     // Windows 10 draws no top edge once the caption is removed; paint a hairline ourselves
     if (!m_maximized)
         FillSolid(hdc, { rc.left, rc.top, rc.right, rc.top + sep }, m_windowActive ? Mix(t.line, t.muted, 30) : t.line);
@@ -915,6 +918,9 @@ LRESULT TabStrip::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
         ScreenToClient(m_hwnd, &client);
         const int frame = GetSystemMetricsForDpi(SM_CYFRAME, m_theme->dpi) + GetSystemMetricsForDpi(SM_CXPADDEDBORDER, m_theme->dpi);
         const Hit hit = HitTest(client);
+        if ((hit.part == Part::Close || hit.part == Part::Maximize || hit.part == Part::Minimize) &&
+            GetPropW(GetParent(m_hwnd), L"FastFiles.NativeCaption"))
+            return HTTRANSPARENT;
         // Top resize band (restored windows only) and empty strip belong to the frame
         if ((!m_maximized && client.y < frame && hit.part != Part::Close && hit.part != Part::Maximize && hit.part != Part::Minimize) || hit.part == Part::None)
             return HTTRANSPARENT;

@@ -45,12 +45,16 @@ static State g;
 // second while the material under it doesn't change). Same arithmetic as before, so the same pixels.
 struct Sampled
 {
-    POINT origin{ LONG_MIN, LONG_MIN }; // the client area's top-left on the screen these rows are for
+    POINT origin{};                     // the first cached pixel on the screen
+    POINT viewport{};                   // the client area's top-left when the cache was made
     POINT seen{ LONG_MIN, LONG_MIN };   // the origin of the last paint (a window being moved never caches)
     unsigned version = ~0u;
     int stride = 0;                     // pixels per row: a little wider than the window, so a resize keeps the rows
     std::vector<uint32_t> px;
     std::vector<int> filled;            // per row: columns 0..filled[y] are sampled
+    Backdrop::Layer surface{};
+    std::vector<uint32_t> surfacePixels;
+    std::vector<int> surfaceFilled; // columns already blended with the surface's layer recipe
 };
 std::unordered_map<HWND, Sampled>& SampledCache()
 {
@@ -508,19 +512,21 @@ void SampleRow(POINT origin, int y, int x0, int x1, uint32_t* out)
 // cache was built again on every step). No cache yet: nullptr (Compose samples those rows itself, as it always did).
 Sampled* SampledFor(HWND hwnd, POINT origin, int width, int height, POINT& shift)
 {
+    constexpr int padding = 256; // keep screen pixels available when a resize grows left or up
     auto& cache = SampledCache();
     Sampled& s = cache[hwnd];
-    shift = { origin.x - s.origin.x, origin.y - s.origin.y };
-    const bool here = shift.x == 0 && shift.y == 0;
+    const bool valid = s.stride != 0 && s.version == g.version;
+    const bool here = origin.x == s.viewport.x && origin.y == s.viewport.y;
     // (a right / bottom edge's drag doesn't move it: built again there when it grew past the cache, as before)
-    const bool same = s.seen.x == origin.x && s.seen.y == origin.y && (!g.moving || here || s.origin.x == LONG_MIN);
+    const bool same = s.seen.x == origin.x && s.seen.y == origin.y && (!g.moving || here || !valid);
     s.seen = origin;
-    if (s.origin.x != LONG_MIN && s.version == g.version && (here ? width <= s.stride : !same))
+    if (valid && (here ? width <= s.stride - padding : !same))
     {
-        if (here && static_cast<int>(s.filled.size()) < height)
+        shift = { origin.x - s.origin.x, origin.y - s.origin.y };
+        if (here && static_cast<int>(s.filled.size()) < height + padding)
         {
-            s.px.resize(static_cast<size_t>(s.stride) * height);
-            s.filled.resize(static_cast<size_t>(height), 0);
+            s.px.resize(static_cast<size_t>(s.stride) * (height + padding));
+            s.filled.resize(static_cast<size_t>(height + padding), 0);
         }
         return &s;
     }
@@ -531,11 +537,14 @@ Sampled* SampledFor(HWND hwnd, POINT origin, int width, int height, POINT& shift
     for (auto it = cache.begin(); it != cache.end();)
         it = it->first != hwnd && !IsWindow(it->first) ? cache.erase(it) : std::next(it);
     Sampled& e = cache[hwnd];
-    e.origin = origin;
+    e.viewport = origin;
+    e.origin = { origin.x - padding, origin.y - padding };
     e.version = g.version;
-    e.stride = (width + width / 4 + 63) & ~63; // room for a resize wider (beyond it: built again, once)
-    e.px.assign(static_cast<size_t>(e.stride) * height, 0);
-    e.filled.assign(static_cast<size_t>(height), 0);
+    e.stride = (width + padding + width / 4 + 63) & ~63;
+    e.px.assign(static_cast<size_t>(e.stride) * (height + padding), 0);
+    e.filled.assign(static_cast<size_t>(height + padding), 0);
+    e.surfaceFilled.clear();
+    shift = { padding, padding };
     return &e;
 }
 }
@@ -583,7 +592,16 @@ void Reload()
 
 void SetActive(bool active) { g.active = active; }
 
-void SetMoving(bool moving) { g.moving = moving; }
+void SetMoving(bool moving)
+{
+    g.moving = moving;
+    if (!moving)
+        for (auto& [_, sample] : SampledCache())
+        {
+            std::vector<uint32_t>().swap(sample.surfacePixels);
+            sample.surfaceFilled.clear();
+        }
+}
 
 bool Live() { return g.material != Solid && g.active && g.image && !g.material32.empty(); }
 
@@ -650,6 +668,7 @@ void Compose(HWND hwnd, uint32_t* bits, int width, const RECT& rc, const std::ve
 {
     if (!Active() || g.layers.empty() || !GetPropW(GetAncestor(hwnd, GA_ROOT), L"FastFiles.Backdrop"))
         return;
+    GdiFlush(); // GDI draws the key colors into this DIB before the CPU reads them.
     POINT origin{ 0, 0 };
     ClientToScreen(hwnd, &origin);
     // The background image is placed in the main window's client area (Files: under the whole MainPage)
@@ -695,6 +714,11 @@ void Compose(HWND hwnd, uint32_t* bits, int width, const RECT& rc, const std::ve
             tables[i].ch[1][v] = static_cast<uint8_t>(m >> 8);
             tables[i].ch[2][v] = static_cast<uint8_t>(m);
         }
+    const auto apply = [](const Table& t, uint32_t m)
+    {
+        return static_cast<uint32_t>(t.ch[0][(m >> 16) & 0xFF]) << 16 | static_cast<uint32_t>(t.ch[1][(m >> 8) & 0xFF]) << 8 |
+            t.ch[2][m & 0xFF];
+    };
     // The material under this window: the top-level window's cache (SampledFor), read at this window's offset in it
     const int x0 = std::max(0L, rc.left), x1 = std::min<int>(rc.right, width);
     Sampled* sampled = nullptr;
@@ -718,6 +742,25 @@ void Compose(HWND hwnd, uint32_t* bits, int width, const RECT& rc, const std::ve
         offset.x += shift.x;
         offset.y += shift.y;
         direct.resize(static_cast<size_t>(x1 - x0));
+    }
+    // File views fill most pixels with their first layer. During a drag, reuse its blended screen pixels
+    // even as the viewport moves. Custom background images still use their size-dependent placement.
+    const Key* surface = nullptr;
+    if (sampled && g.moving && !gi.picture && extra && !extra->empty())
+    {
+        const auto& recipe = extra->front();
+        const auto it = std::find_if(keys.begin(), keys.end(), [&](const Key& key) { return key.layer == &recipe; });
+        if (it != keys.end() && std::none_of(keys.begin(), it, [&](const Key& key) { return key.key == it->key; }))
+        {
+            if (sampled->surface != recipe)
+            {
+                sampled->surface = recipe;
+                sampled->surfaceFilled.clear();
+            }
+            sampled->surfacePixels.resize(sampled->px.size());
+            sampled->surfaceFilled.resize(sampled->filled.size(), 0);
+            surface = &*it;
+        }
     }
     // The rectangles to compose: rc, or its parts in the paint DC's visible region (screen coordinates)
     const RECT whole{ x0, std::max(0L, rc.top), x1, rc.bottom };
@@ -753,6 +796,7 @@ void Compose(HWND hwnd, uint32_t* bits, int width, const RECT& rc, const std::ve
     {
         uint32_t* row = bits + static_cast<ptrdiff_t>(y) * width;
         const uint32_t* under = nullptr;
+        const uint32_t* blended = nullptr;
         const int xa = part.left, xb = part.right;
         const int cy = y + offset.y, cx0 = xa + offset.x, cx1 = xb + offset.x;
         if (sampled && cy >= 0 && cx0 >= 0 && cy < static_cast<int>(sampled->filled.size()) && cx1 <= sampled->stride)
@@ -766,18 +810,33 @@ void Compose(HWND hwnd, uint32_t* bits, int width, const RECT& rc, const std::ve
                 SampleRow(rootOrigin, cy, done, cx1, cached + done);
                 done = cx1;
             }
-            under = cached + offset.x;
+            under = cached + cx0;
+            if (surface)
+            {
+                uint32_t* pixels = sampled->surfacePixels.data() + static_cast<ptrdiff_t>(cy) * sampled->stride;
+                int& blendedUntil = sampled->surfaceFilled[static_cast<size_t>(cy)];
+                const Table& t = tables[surface - keys.data()];
+                for (int x = blendedUntil; x < cx1; ++x)
+                    pixels[x] = apply(t, cached[x]);
+                blendedUntil = std::max(blendedUntil, cx1);
+                blended = pixels + cx0;
+            }
         }
         else if (!direct.empty())
         {
             SampleRow(origin, y, xa, xb, direct.data());
-            under = direct.data() - xa;
+            under = direct.data();
         }
         uint32_t lastKey = 0xFF000000; // (no pixel has it: the masked colors are 24-bit)
         int lastHit = -1;
         for (int x = xa; x < xb; ++x)
         {
             const uint32_t c = row[x] & 0xFFFFFF;
+            if (blended && c == surface->key)
+            {
+                row[x] = blended[x - xa];
+                continue;
+            }
             if (c != lastKey)
             {
                 lastKey = c;
@@ -792,12 +851,10 @@ void Compose(HWND hwnd, uint32_t* bits, int width, const RECT& rc, const std::ve
             if (lastHit < 0)
                 continue;
             // The material (or the solid page color), the image over it at its opacity, then the layers
-            uint32_t m = under ? under[x] : base;
+            uint32_t m = under ? under[x - xa] : base;
             if (uint32_t img = 0; gi.picture && PictureAt(placed, origin.x + x - main.x, origin.y + y - main.y, img))
                 m = mix(m, RGB((img >> 16) & 0xFF, (img >> 8) & 0xFF, img & 0xFF), gi.opacity);
-            const Table& t = tables[static_cast<size_t>(lastHit)];
-            row[x] = static_cast<uint32_t>(t.ch[0][(m >> 16) & 0xFF]) << 16 | static_cast<uint32_t>(t.ch[1][(m >> 8) & 0xFF]) << 8 |
-                t.ch[2][m & 0xFF];
+            row[x] = apply(tables[static_cast<size_t>(lastHit)], m);
         }
     }
 }

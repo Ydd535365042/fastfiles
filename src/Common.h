@@ -58,10 +58,46 @@ inline int Scale(int value, UINT dpi) { return MulDiv(value, static_cast<int>(dp
 // of a frame drag made a step slower than a frame)
 inline void MoveChild(HWND w, int x, int y, int cx, int cy)
 {
+    if (!w)
+        return;
     RECT now{};
     GetWindowRect(w, &now);
     const bool sized = now.right - now.left != cx || now.bottom - now.top != cy;
+    if (!sized)
+    {
+        POINT at{ now.left, now.top };
+        ScreenToClient(GetParent(w), &at);
+        if (at.x == x && at.y == y)
+            return;
+    }
     SetWindowPos(w, nullptr, x, y, cx, cy, SWP_NOZORDER | SWP_NOACTIVATE | (sized ? SWP_NOCOPYBITS : 0));
+}
+
+// Schedule one paint for adjoining dirty rectangles, including any children they cross.
+inline void InvalidateChildAreas(HWND target, const RECT* areas, size_t count)
+{
+    if (std::all_of(areas, areas + count, [](const RECT& r) { return IsRectEmpty(&r); }))
+        return;
+    HRGN dirty = CreateRectRgn(0, 0, 0, 0), piece = CreateRectRgn(0, 0, 0, 0);
+    if (dirty && piece)
+    {
+        for (size_t i = 0; i < count; ++i)
+        {
+            const RECT& r = areas[i];
+            if (!IsRectEmpty(&r))
+            {
+                SetRectRgn(piece, r.left, r.top, r.right, r.bottom);
+                CombineRgn(dirty, dirty, piece, RGN_OR);
+            }
+        }
+        RedrawWindow(target, nullptr, dirty, RDW_INVALIDATE | RDW_ALLCHILDREN);
+    }
+    else
+        RedrawWindow(target, nullptr, nullptr, RDW_INVALIDATE | RDW_ALLCHILDREN);
+    if (piece)
+        DeleteObject(piece);
+    if (dirty)
+        DeleteObject(dirty);
 }
 
 inline HMENU MenuId(int id) { return reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)); }

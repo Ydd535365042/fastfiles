@@ -35,6 +35,7 @@ public static class FFResponsive {
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder text, int len);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder text, int len);
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] public static extern int GetWindowRgnBox(IntPtr h, out RECT r);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
@@ -111,8 +112,52 @@ try {
     $search = [FFResponsive]::GetDlgItem($h,111)
     $side = [FFResponsive]::GetDlgItem($h,113)
     $info = [FFResponsive]::GetDlgItem($h,114)
+    $settings = [FFResponsive]::GetDlgItem($h,120)
+    $status = [FFResponsive]::GetDlgItem($h,107)
     Pos 1120 700
     Start-Sleep -Milliseconds 500
+
+    $frame = [FFResponsive]::Rect($h)
+    $settingsBefore = [FFResponsive]::Rect($settings)
+    $statusBefore = [FFResponsive]::Rect($status)
+    Check 'Settings and status are visible before resizing' (
+        [FFResponsive]::IsWindowVisible($settings) -and [FFResponsive]::IsWindowVisible($status))
+    Send 0x0231
+    foreach ($step in @(8,16,8,-6,-12,0)) {
+        Pos (1120+$step) (700+$step)
+        $next = [FFResponsive]::Rect($h)
+        $settingsNow = [FFResponsive]::Rect($settings)
+        $statusNow = [FFResponsive]::Rect($status)
+        if ($settingsNow.L - $next.L -ne $settingsBefore.L - $frame.L -or
+            $next.B - $settingsNow.B -ne $frame.B - $settingsBefore.B -or
+            $next.R - $statusNow.R -ne $frame.R - $statusBefore.R -or
+            $next.B - $statusNow.B -ne $frame.B - $statusBefore.B) {
+            throw "Bottom controls lost their edge offsets on resize step $step"
+        }
+    }
+    Send 0x0232
+    Check 'Settings and status keep their bottom edge offsets during resize' $true
+
+    $midX = ($frame.L + $frame.R) -shr 1
+    $midY = ($frame.T + $frame.B) -shr 1
+    $edge = Dip 4
+    foreach ($target in @(@(($frame.L+$edge),$midY,10),@(($frame.R-$edge),$midY,11),
+                          @($midX,($frame.B-$edge),15),@(($frame.R-$edge),($frame.B-$edge),17))) {
+        $point = $target[0] + ($target[1] -shl 16)
+        Check "Resize edge returns hit code $($target[2])" (
+            [FFResponsive]::SendMessage($h,0x84,[IntPtr]::Zero,[IntPtr]$point) -eq [IntPtr]$target[2])
+    }
+    $region = New-Object 'FFResponsive+RECT'
+    if ([FFResponsive]::GetWindowRgnBox($h,[ref]$region) -ne 0) {
+        $leftPoint = ($frame.L+$edge) + ($midY -shl 16)
+        $bottomLeft = ($frame.L+$edge) + (($frame.B-$edge) -shl 16)
+        $settingsPoint = ($frame.L+(Dip 30)) + (($frame.B-(Dip 22)) -shl 16)
+        Check 'Sidebar and Settings yield the resize band' (
+            [FFResponsive]::SendMessage($side,0x84,[IntPtr]::Zero,[IntPtr]$leftPoint) -eq [IntPtr](-1) -and
+            [FFResponsive]::SendMessage($settings,0x84,[IntPtr]::Zero,[IntPtr]$bottomLeft) -eq [IntPtr](-1))
+        Check 'Settings still owns the button interior' (
+            [FFResponsive]::SendMessage($settings,0x84,[IntPtr]::Zero,[IntPtr]$settingsPoint) -eq [IntPtr]1)
+    }
 
     Cmd $actions.ActFocusSearch
     [void][FFResponsive]::SetText($search,0xC,[IntPtr]::Zero,'Example')

@@ -10,6 +10,20 @@
 namespace
 {
 constexpr wchar_t kWindowClass[] = L"FastFiles.MainWindow";
+constexpr UINT_PTR kResizeEdgeSubclass = 0xFF32;
+
+LRESULT CALLBACK ResizeEdgeProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR id, DWORD_PTR root)
+{
+    if (msg == WM_NCHITTEST)
+    {
+        const LRESULT hit = SendMessageW(reinterpret_cast<HWND>(root), msg, wp, lp);
+        if (hit >= HTLEFT && hit <= HTBOTTOMRIGHT)
+            return HTTRANSPARENT;
+    }
+    else if (msg == WM_NCDESTROY)
+        RemoveWindowSubclass(hwnd, ResizeEdgeProc, id);
+    return DefSubclassProc(hwnd, msg, wp, lp);
+}
 }
 
 bool MainWindow::Create(PCIDLIST_ABSOLUTE startup, bool restoreSession, PCUITEMID_CHILD select)
@@ -91,7 +105,8 @@ LRESULT MainWindow::HitTestFrame(POINT screen)
     const int corner = frame * 2;
     if (!zoomed)
     {
-        const bool left = pt.x < 0, right = pt.x >= rc.right, bottom = pt.y >= rc.bottom;
+        const int inset = m_round.Custom() ? frame : 0;
+        const bool left = pt.x < inset, right = pt.x >= rc.right - inset, bottom = pt.y >= rc.bottom - inset;
         const bool top = pt.y < frame;
         if (bottom)
             return left || pt.x < corner ? HTBOTTOMLEFT : right || pt.x >= rc.right - corner ? HTBOTTOMRIGHT : HTBOTTOM;
@@ -126,7 +141,7 @@ void MainWindow::ConfigureCaptionFrame()
 {
     // Extended captions can use white glyphs on Windows 10 even over an app-painted light background.
     // The existing palette-aware controls cover that case within the same system frame.
-    if (!m_fullScreen && m_theme.dark)
+    if (!m_fullScreen && m_theme.dark && !m_round.Custom())
     {
         const MARGINS margins{ 0, 0, Scale(kTitleRow, m_dpi), 0 };
         if (SUCCEEDED(DwmExtendFrameIntoClientArea(m_hwnd, &margins)))
@@ -216,7 +231,7 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
                 if (now.right - now.left != was.right - was.left || now.bottom - now.top != was.bottom - was.top)
                     m_keptRightBottom = right || bottom;
             }
-            // Rounded by a region (Windows 8 / 10): no frame at all, RoundFrame's window outside takes the resize band
+            // The clipping region supplies the frame on Windows 8 / 10. The resize targets are inside the client.
             if (m_round.Custom() && !IsZoomed(m_hwnd) && !m_fullScreen)
                 return keep;
             const int top = params->rgrc[0].top;
@@ -238,6 +253,13 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
                 return result;
         }
         return HitTestFrame({ GET_X_LPARAM(lp), GET_Y_LPARAM(lp) });
+    case WM_PARENTNOTIFY:
+        // In the clipped frame the resize band is in the client area. Child controls meeting that band
+        // yield just those pixels to the main window's normal sizing hit test.
+        if (LOWORD(wp) == WM_CREATE && m_round.Custom())
+            SetWindowSubclass(reinterpret_cast<HWND>(lp), ResizeEdgeProc, kResizeEdgeSubclass,
+                reinterpret_cast<DWORD_PTR>(m_hwnd));
+        break;
     case WM_NCMOUSELEAVE:
     case WM_NCMOUSEMOVE:
     case WM_NCLBUTTONDOWN:
@@ -353,6 +375,10 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
         // (painted last it stayed off for the whole step)
         if (m_moving)
         {
+            if (m_round.Custom())
+                for (HWND footer : { m_sideFoot.Hwnd(), m_status.Hwnd() })
+                    if (IsWindowVisible(footer))
+                        InvalidateRect(footer, nullptr, FALSE);
             if (const TabSlot* slot = m_keptRightBottom ? ActiveSlot() : nullptr)
                 for (const auto& pane : slot->panes)
                     if (pane)
@@ -362,6 +388,8 @@ LRESULT MainWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp)
                                 RedrawWindow(list->Hwnd(), nullptr, nullptr, RDW_UPDATENOW | RDW_ALLCHILDREN);
                         });
             RedrawWindow(m_hwnd, nullptr, nullptr, RDW_UPDATENOW | RDW_ALLCHILDREN);
+            if (m_round.Custom())
+                GdiFlush();
         }
         return 0;
     }

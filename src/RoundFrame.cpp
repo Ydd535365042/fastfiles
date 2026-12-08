@@ -48,10 +48,6 @@ RoundFrame::~RoundFrame()
 
 void RoundFrame::Attach(HWND window, bool resizable)
 {
-    // Keep the resizable window in DWM's native frame. A changing GDI region caused the app surface
-    // and the separate shadow windows to appear at different steps of a drag.
-    if (resizable && !Windows11())
-        return;
     m_window = window;
     m_resizable = resizable;
     if (Windows11())
@@ -164,7 +160,16 @@ void RoundFrame::Update()
             const int d = 2 * Radius();
             // No redraw of the whole window for it (that repainted everything on every size step of a resize): only the
             // corner boxes the old and the new region cut differently can show something stale
-            SetWindowRgn(m_window, round ? CreateRoundRectRgn(0, 0, w + 1, h + 1, d, d) : nullptr, FALSE);
+            HRGN region = round ? CreateRoundRectRgn(0, 0, w + 1, h + 1, d, d) : nullptr;
+            if ((round && !region) || !SetWindowRgn(m_window, region, FALSE))
+            {
+                if (region)
+                    DeleteObject(region);
+                m_regionSize = before;
+                m_regionRounded = wasRounded;
+                m_updating = false;
+                return;
+            }
             const int box = Radius() + 2;
             RECT corners[8];
             size_t count = 0;
@@ -180,9 +185,16 @@ void RoundFrame::Update()
                 DeleteObject(m_capRegion);
                 m_capRegion = nullptr;
             }
-            if (round)
+            if (round && !m_resizable)
                 m_capRegion = CreateRoundRectRgn(0, 0, w + 1, h + 1, d, d);
         }
+    }
+    // The main window's clip and its contents share a surface throughout live resize. Separate layered
+    // shadows and corner caps can be presented at a different size from the window.
+    if (m_resizable)
+    {
+        m_updating = false;
+        return;
     }
     if (!Rounded() || !IsWindowVisible(m_window) || w <= 0 || h <= 0)
     {

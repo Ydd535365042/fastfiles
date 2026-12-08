@@ -2,11 +2,8 @@
 #include <windows.h>
 
 // Rounded window corners like Windows 11's (Files' window, the setup's): on Windows 11 DWM rounds them
-// (DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND, 8px). Windows 8 / 10 draw square windows, so there the window
-// gets a rounded region and a layered window just behind it draws what DWM no longer can: the 1px border around
-// the rounded edge, a soft shadow and, for a resizable window, the resize band outside the edge (its pixels keep
-// alpha 1 at least, so the mouse finds them; past the band everything is click-through). Maximized, minimized,
-// hidden or suppressed (full screen): square, no frame window. Used by FastFiles (src/) and the setup (setup/).
+// (DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND, 8px). Windows 8 / 10 use a rounded region. The main window
+// handles resizing inside that region. The setup uses layered windows for its border, shadow and corner blending.
 // SetWindowRgn's rounded-rect region is a hard 1-bit clip (no anti-aliasing), so the window's own corner pixels
 // show stair steps even with the ring behind it hiding the background. A second layered window, owned directly by
 // `window` (Windows keeps an owned window immediately above its owner, so it always sits over the jagged edge,
@@ -27,7 +24,7 @@ public:
     };
     static bool Windows11();     // build 22000+: DWM rounds the corners itself
     ~RoundFrame();
-    // `resizable`: the band outside the edge sizes the window (WM_SYSCOMMAND SC_SIZE to it)
+    // `resizable`: keep the frame on the main window's own surface on Windows 8 / 10.
     void Attach(HWND window, bool resizable);
     void SetLook(const Look& look);
     void SetDpi(UINT dpi);
